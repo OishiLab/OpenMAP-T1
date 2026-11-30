@@ -269,8 +269,8 @@ ROI#,Label,Region
 268,TempSul_L,Temporal sulcus left
 269,TempSul_R,Temporal sulcus right
 270,Caudate_tail_L,Caudate_tail_L
-271,Fimbria_L,Fimbria_L
-272,Caudate_tail_R,Caudate_tail_R
+271,Caudate_tail_R,Caudate_tail_R
+272,Fimbria_L,Fimbria_L
 273,Fimbria_R,Fimbria_R
 274,Chroid_LVetc_L,Choroid plexus LV left
 275,Chroid_LVetc_R,Choroid plexus LV right

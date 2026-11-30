@@ -266,8 +266,8 @@
 266	TempSul_L
 267	TempSul_R
 268	Caudate_tail_L
-269	Fimbria_L
-270	Caudate_tail_R
+269	Caudate_tail_R
+270	Fimbria_L
 271	Fimbria_R
 272	Chroid_LVetc_L
 273	Chroid_LVetc_R
