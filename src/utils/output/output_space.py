@@ -62,6 +62,39 @@ def save_label_volume(
         nib.save(nii, os.path.join(dest, f"{basename}_{name}{filename_suffix(space)}{output_ext}"))
 
 
+def save_relabeled_volumes(
+    output_dir,
+    subdir,
+    basename,
+    array,
+    luts,
+    odata,
+    data,
+    output_ext,
+    output_space,
+    dtype=np.uint16,
+):
+    """Save one label volume per lookup table in `luts` ({name: lut}), each as lut[array].
+
+    The volume is resampled to the output grid once and every table is applied to the resampled labels.
+    Resampling uses nearest neighbour and lut[0] == 0, so this gives the same images as relabeling first and
+    resampling each level separately, with a single resampling instead of one per level.
+    """
+    for space in spaces_to_save(output_space):
+        dest = os.path.join(output_dir, output_subdir(subdir, space))
+        os.makedirs(dest, exist_ok=True)
+        if space == "native":
+            base = to_native_nifti(array, odata, data, dtype)
+        else:
+            base = to_conform_nifti(array, data, dtype)
+        values = np.asanyarray(base.dataobj)
+        index = np.clip(values, 0, None).astype(np.intp)
+        for name, lut in luts.items():
+            relabeled = lut[index].astype(values.dtype)
+            nii = nib.Nifti1Image(relabeled, base.affine, base.header)
+            nib.save(nii, os.path.join(dest, f"{basename}_{name}{filename_suffix(space)}{output_ext}"))
+
+
 def save_mask_and_masked(
     output_dir,
     basename,

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from utils.output.make_csv import get_level_dir
-from utils.output.output_space import save_label_volume
+from utils.output.output_space import save_relabeled_volumes
 
 
 def create_parcellated_images(
@@ -40,21 +40,13 @@ def create_parcellated_images(
     # domain, so the result (including chained replacements) is identical.
     domain = np.arange(int(output.max()) + 1, dtype=np.int64)
 
+    luts = {}
     for level in all_level:
         mapping = dict(zip(df_no["Type1_Level5"], df_no[level]))
         lut = domain.copy()
         for old, new in mapping.items():
             lut[lut == old] = new
-        label = lut.astype(output.dtype)[output]
+        luts[level] = lut.astype(output.dtype)
 
-        save_label_volume(
-            output_dir,
-            "parcellated",
-            basename,
-            level,
-            label,
-            odata,
-            data,
-            output_ext,
-            output_space,
-        )
+    # Resample the Level5 labels once and relabel the resampled volume for every level.
+    save_relabeled_volumes(output_dir, "parcellated", basename, output, luts, odata, data, output_ext, output_space)

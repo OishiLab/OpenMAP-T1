@@ -152,6 +152,9 @@ def main():
         else:
             device = torch.device("cpu")
         use_amp = (not opt.no_amp) and device.type == "cuda"
+        if device.type == "cuda":
+            # Input sizes are fixed (224x224 / 256x256 slices), so let cuDNN pick the fastest convolution kernels.
+            torch.backends.cudnn.benchmark = True
         print(f"Using device: {device} (amp={use_amp})")
 
         # Load pretrained models required by the pipeline components.
