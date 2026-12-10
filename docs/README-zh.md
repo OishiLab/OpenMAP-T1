@@ -15,6 +15,7 @@
 ![Python 3.12+](https://img.shields.io/badge/Python-3.12+-brightgreen.svg)
 [![HuggingFace Application](https://img.shields.io/badge/HuggingFace-Application-orange.svg)](https://huggingface.co/spaces/OishiLab/OpenMAP-T1)
 ![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1%20%7C%20T1c-blue.svg)
+[![Speed: about 50 s per case on GPU](https://img.shields.io/badge/Speed-about%2050%20s%20per%20case%20on%20GPU-brightgreen.svg?logo=nvidia&logoColor=white)](#%EF%B8%8F-处理时间)
 
 [![GitHub — 50 stars — 感谢](https://img.shields.io/badge/GitHub-50%20Stars%20%E2%80%94%20%E6%84%9F%E8%B0%A2!-D5312A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OishiLab/OpenMAP-T1)
 
@@ -270,6 +271,19 @@ docker run --rm -it --gpus '"device=1"' -v "$(pwd):/app" openmap-t1 -i INPUT_FOL
 
 Windows 用户若出现错误，请将 `python3` 改为 `python`。
 
+## ⏱️ 处理时间
+**使用 GPU 时，1 例约 50 秒即可完成**（RTX 2080 Ti，含启动与模型加载；处理本身约 35 秒）。在输入文件夹中放入多张图像时，模型只加载一次，因此从第 2 例起，每例用时与下表的“单例处理”大致相同。
+
+以下为对 1 例 T1 加权图像使用默认设置（`--output-space native`）运行 1 次的实测值。处理时间会因图像大小、硬件以及机器的其他负载而异。
+
+| 环境 | 设备 | 单例处理 | 总计（含启动与模型加载） |
+|---|---|---|---|
+| NVIDIA GeForce RTX 2080 Ti（1 块），启用 AMP | CUDA | 约 35 秒 | 约 49 秒 |
+| 仅 CPU（28 核） | CPU | 约 280 秒（4 分 39 秒） | 约 290 秒（4 分 48 秒） |
+| MacBook，Apple M3，16 GB 内存 | MPS | 约 155 秒 | 约 160 秒 |
+
+在一台机器上首次运行可能因预热而较慢。在 Apple Silicon 上，同时运行占用大量内存的其他应用会明显拖慢处理速度。
+
 # 文件夹结构
 输入图像须为 NIfTI 格式（`.nii` 或 `.nii.gz`）。默认输出为 `.nii.gz`（可用 `--output-ext .nii` 改为 `.nii`）。
 
@@ -358,7 +372,7 @@ OpenMAP-T1 将全脑划分为五级层次结构，最粗级别为 8 个结构，
 
 # ❓ 常见问题（FAQ）
 * **OpenMAP-T1 的主要贡献是什么？**<br>
-使用 GPU 时，OpenMAP-T1 可在约 1–2 分钟内处理一张 T1 加权图像；即使使用 CPU，约 30 分钟即可完成。此外，OpenMAP-T1 对成像环境差异和脑萎缩具有较高鲁棒性。
+使用 GPU 时，OpenMAP-T1 可在约 50 秒内处理一张 T1 加权图像；即使仅使用 CPU，约 5 分钟即可完成（参见[处理时间](#%EF%B8%8F-处理时间)）。此外，OpenMAP-T1 对成像环境差异和脑萎缩具有较高鲁棒性。
 
 * **OpenMAP-T1 使用哪个图谱？**<br>
 OpenMAP-T1 采用 JHU 图谱。

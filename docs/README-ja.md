@@ -15,6 +15,7 @@
 ![Python 3.12+](https://img.shields.io/badge/Python-3.12+-brightgreen.svg)
 [![HuggingFace Application](https://img.shields.io/badge/HuggingFace-Application-orange.svg)](https://huggingface.co/spaces/OishiLab/OpenMAP-T1)
 ![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1%20%7C%20T1c-blue.svg)
+[![Speed: about 50 s per case on GPU](https://img.shields.io/badge/Speed-about%2050%20s%20per%20case%20on%20GPU-brightgreen.svg?logo=nvidia&logoColor=white)](#%EF%B8%8F-処理時間)
 
 [![GitHub — 50 stars — 感謝](https://img.shields.io/badge/GitHub-50%E2%98%85%20%E6%84%9F%E8%AC%9D!-D5312A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OishiLab/OpenMAP-T1)
 
@@ -288,6 +289,19 @@ docker run --rm -it --gpus '"device=1"' -v "$(pwd):/app" openmap-t1 -i INPUT_FOL
 
 Windowsユーザーでエラーが発生する場合は、`python3` を `python` に変更してください。
 
+## ⏱️ 処理時間
+**GPUなら、1症例が約50秒で終わります**（RTX 2080 Tiで、起動とモデル読み込みを含む。処理本体は約35秒）。入力フォルダに複数の画像を入れると、モデルの読み込みは1回だけなので、2症例目以降は、下表の「1症例の処理」とほぼ同じ時間で進みます。
+
+T1強調画像1症例を、デフォルト設定（`--output-space native`）で1回実行した実測値です。処理時間は、画像サイズ、ハードウェア、マシンの負荷によって変わります。
+
+| 環境 | デバイス | 1症例の処理 | 合計（起動とモデル読み込みを含む） |
+|---|---|---|---|
+| NVIDIA GeForce RTX 2080 Ti（1枚）、AMP有効 | CUDA | 約35秒 | 約49秒 |
+| CPUのみ（28コア） | CPU | 約280秒（4分39秒） | 約290秒（4分48秒） |
+| MacBook、Apple M3、メモリ16 GB | MPS | 約155秒 | 約160秒 |
+
+マシンでの初回実行は、ウォームアップのため遅くなることがあります。Apple Siliconでは、メモリを多く使う他のアプリを同時に動かすと、処理時間が大きく伸びることがあります。
+
 # フォルダ構成
 入力画像はNIfTI形式（`.nii` または `.nii.gz`）である必要があります。生成されるNIfTI出力はデフォルトで `.nii.gz` です（`.nii` で保存したい場合は `--output-ext .nii` を指定）。
 
@@ -376,7 +390,7 @@ OpenMAP-T1は、脳全体を5つの階層的な構造レベルに分割します
 
 # ❓ FAQ
 * **OpenMAP-T1の貢献は何ですか？**<br>
-GPUを使用する場合、OpenMAP-T1はT1強調画像をわずか1〜2分で処理します。CPUでも処理はおよそ30分で完了します。さらに、OpenMAP-T1は撮影環境の違いや脳萎縮に対して非常に高い堅牢性を持っています。
+GPUを使用する場合、OpenMAP-T1はT1強調画像を約50秒で処理します。CPUのみでも、処理は約5分で完了します（[処理時間](#%EF%B8%8F-処理時間)を参照）。さらに、OpenMAP-T1は撮影環境の違いや脳萎縮に対して非常に高い堅牢性を持っています。
 
 * **OpenMAP-T1ではどのアトラスが使用されていますか？**<br>
 OpenMAP-T1はJHUアトラスを採用しています。

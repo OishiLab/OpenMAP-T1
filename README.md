@@ -15,6 +15,7 @@
 ![Python 3.12+](https://img.shields.io/badge/Python-3.12+-brightgreen.svg)
 [![HuggingFace Application](https://img.shields.io/badge/HuggingFace-Application-orange.svg)](https://huggingface.co/spaces/OishiLab/OpenMAP-T1)
 ![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1%20%7C%20T1c-blue.svg)
+[![Speed: about 50 s per case on GPU](https://img.shields.io/badge/Speed-about%2050%20s%20per%20case%20on%20GPU-brightgreen.svg?logo=nvidia&logoColor=white)](#%EF%B8%8F-processing-time)
 
 [![Thank you — 50 GitHub stars](https://img.shields.io/badge/thank%20you!-50%20GitHub%20stars-D5312A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OishiLab/OpenMAP-T1)
 
@@ -288,6 +289,19 @@ On **macOS**, Docker runs in a Linux VM and cannot use the host Apple Silicon GP
 
 If an error occurs for Windows users, please change `python3` to `python`.
 
+## ⏱️ Processing Time
+**On a GPU, one case finishes in about 50 seconds** (RTX 2080 Ti, including startup and model loading; about 35 s of processing). When you put several images in the input folder, the models are loaded only once, so each additional case takes about the per-case processing time shown below.
+
+Measured on one T1-weighted case (single run, default options, `--output-space native`). Times vary with image size, hardware, and other load on the machine.
+
+| Environment | Device | Per-case processing | Total (incl. startup and model loading) |
+|---|---|---|---|
+| NVIDIA GeForce RTX 2080 Ti (1 GPU), AMP enabled | CUDA | about 35 s | about 49 s |
+| CPU only (28 cores) | CPU | about 280 s (4 min 39 s) | about 290 s (4 min 48 s) |
+| MacBook, Apple M3, 16 GB memory | MPS | about 155 s | about 160 s |
+
+The first run on a machine can be slower because of warm-up. On Apple Silicon, running other memory-heavy applications at the same time can slow processing noticeably.
+
 # Folder
 All input images must be NIfTI files (`.nii` or `.nii.gz`). By default, generated NIfTI outputs are saved as `.nii.gz` (use `--output-ext .nii` to save as `.nii`).
 
@@ -377,7 +391,7 @@ The OpenMAP-T1 parcellates the entire brain into five hierarchical structural le
 
 # ❓ FAQ
 * **What are the contributions of OpenMAP-T1?**<br>
-For GPUs, OpenMAP-T1 processes T1-weighted images in just 1–2 minutes. Even on CPUs, processing completes in roughly 30 minutes. Moreover, OpenMAP-T1 is highly robust against variations in imaging environments and brain atrophy.
+On a GPU, OpenMAP-T1 processes a T1-weighted image in about 50 seconds. Even on a CPU only, processing completes in about 5 minutes (see [Processing Time](#%EF%B8%8F-processing-time)). Moreover, OpenMAP-T1 is highly robust against variations in imaging environments and brain atrophy.
 
 * **Which atlas is used in OpenMAP-T1?**<br>
 OpenMAP-T1 employs the JHU atlas.
