@@ -269,8 +269,8 @@ Level5,Type1_Level5,Type1_Level4,Type1_Level3,Type1_Level2,Type1_Level1,Type2_Le
 268,TempSul_L,TempSul_L,TempSul_L,Sulcus_L,CSF,TempSul_L,TempSul_L,TempSul_L,Sulcus_L,CSF
 269,TempSul_R,TempSul_R,TempSul_R,Sulcus_R,CSF,TempSul_R,TempSul_R,TempSul_R,Sulcus_R,CSF
 270,Caudate_tail_L,Caudate_tail_L,BasalGang_L,CerebralNucli_L,Telencephalon_L,Caudate_tail_L,Striatum_L,BasalGang_L,CerebralNucli_L,Hemisphere_L
-271,Fimbria_L,Hippo_L,Limbic_L,CerebralCortex_L,Telencephalon_L,Hippo_L,Limbic_L,Limbic_L,Hemisphere_L,Hemisphere_L
-272,Caudate_tail_R,Caudate_tail_R,BasalGang_R,CerebralNucli_R,Telencephalon_R,Caudate_tail_R,Striatum_R,BasalGang_R,CerebralNucli_R,Hemisphere_R
+271,Caudate_tail_R,Caudate_tail_R,BasalGang_R,CerebralNucli_R,Telencephalon_R,Caudate_tail_R,Striatum_R,BasalGang_R,CerebralNucli_R,Hemisphere_R
+272,Fimbria_L,Hippo_L,Limbic_L,CerebralCortex_L,Telencephalon_L,Hippo_L,Limbic_L,Limbic_L,Hemisphere_L,Hemisphere_L
 273,Fimbria_R,Hippo_R,Limbic_R,CerebralCortex_R,Telencephalon_R,Hippo_R,Limbic_R,Limbic_R,Hemisphere_R,Hemisphere_R
 274,Chroid_LVetc_L,AnteriorLateralVentricle_L,LateralVentricle_L,Ventricle,CSF,Chroid_LVetc_L,AnteriorLateralVentricle_L,LateralVentricle_L,Ventricle,CSF
 275,Chroid_LVetc_R,AnteriorLateralVentricle_R,LateralVentricle_R,Ventricle,CSF,Chroid_LVetc_R,AnteriorLateralVentricle_R,LateralVentricle_R,Ventricle,CSF
