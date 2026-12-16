@@ -16,6 +16,7 @@
 [![HuggingFace Application](https://img.shields.io/badge/HuggingFace-Application-orange.svg)](https://huggingface.co/spaces/OishiLab/OpenMAP-T1)
 ![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1-blue.svg)
 [![Speed: about 30 s per case on GPU](https://img.shields.io/badge/Speed-about%2030%20s%20per%20case%20on%20GPU-brightgreen.svg?logo=nvidia&logoColor=white)](#%EF%B8%8F-处理时间)
+[![Output examples](https://img.shields.io/badge/Output-examples-8A2BE2.svg)](outputs.md)
 
 [![GitHub — 50 stars — 感谢](https://img.shields.io/badge/GitHub-50%20Stars%20%E2%80%94%20%E6%84%9F%E8%B0%A2!-D5312A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OishiLab/OpenMAP-T1)
 
@@ -30,6 +31,7 @@ The Richman Family Precision Medicine Center of Excellence in Alzheimer's Diseas
 
 论文: https://onlinelibrary.wiley.com/doi/full/10.1002/hbm.70063<br>
 在线应用: https://huggingface.co/spaces/OishiLab/OpenMAP-T1<br>
+输出示例: **[OpenMAP-T1 的输出及图示说明](outputs.md)**（各层级分区、去颅骨、皮质厚度、质控图像）<br>
 已发表于 **Human Brain Mapping**<br>
 
 ## 🧠 OpenMAP 系列

@@ -16,6 +16,7 @@
 [![HuggingFace Application](https://img.shields.io/badge/HuggingFace-Application-orange.svg)](https://huggingface.co/spaces/OishiLab/OpenMAP-T1)
 ![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1-blue.svg)
 [![Speed: about 30 s per case on GPU](https://img.shields.io/badge/Speed-about%2030%20s%20per%20case%20on%20GPU-brightgreen.svg?logo=nvidia&logoColor=white)](#%EF%B8%8F-処理時間)
+[![Output examples](https://img.shields.io/badge/Output-examples-8A2BE2.svg)](outputs.md)
 
 [![GitHub — 50 stars — 感謝](https://img.shields.io/badge/GitHub-50%E2%98%85%20%E6%84%9F%E8%AC%9D!-D5312A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OishiLab/OpenMAP-T1)
 
@@ -30,6 +31,7 @@ The Richman Family Precision Medicine Center of Excellence in Alzheimer's Diseas
 
 論文: https://onlinelibrary.wiley.com/doi/full/10.1002/hbm.70063<br>
 クラウドアプリケーション: https://huggingface.co/spaces/OishiLab/OpenMAP-T1<br>
+出力例: **[OpenMAP-T1 の出力と図による説明](outputs.md)**(全レベルのパーセレーション、skull stripping、皮質厚、確認用画像)<br>
 **Human Brain Mapping** に掲載済み<br>
 
 ## 🧠 OpenMAPシリーズ

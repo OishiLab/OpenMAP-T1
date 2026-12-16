@@ -16,6 +16,7 @@
 [![HuggingFace Application](https://img.shields.io/badge/HuggingFace-Application-orange.svg)](https://huggingface.co/spaces/OishiLab/OpenMAP-T1)
 ![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1-blue.svg)
 [![Speed: about 30 s per case on GPU](https://img.shields.io/badge/Speed-about%2030%20s%20per%20case%20on%20GPU-brightgreen.svg?logo=nvidia&logoColor=white)](#%EF%B8%8F-processing-time)
+[![Output examples](https://img.shields.io/badge/Output-examples-8A2BE2.svg)](docs/en/outputs.md)
 
 [![Thank you — 50 GitHub stars](https://img.shields.io/badge/thank%20you!-50%20GitHub%20stars-D5312A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OishiLab/OpenMAP-T1)
 
@@ -30,6 +31,7 @@ The Richman Family Precision Medicine Center of Excellence in Alzheimer's Diseas
 
 Paper: https://onlinelibrary.wiley.com/doi/full/10.1002/hbm.70063<br>
 Cloud Application: https://huggingface.co/spaces/OishiLab/OpenMAP-T1<br>
+Output examples: **[what OpenMAP-T1 produces, with figures](docs/en/outputs.md)** (parcellation at every level, skull stripping, cortical thickness, QC images)<br>
 Published in **Human Brain Mapping**<br>
 
 ## 🧠 OpenMAP series
