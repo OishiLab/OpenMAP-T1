@@ -1,82 +1,29 @@
+"""Step 1, cropping: find the head box, whatever the field of view and the head position.
+
+The 256^3 input is average-pooled to 2 mm (128^3) and the cropping model predicts the box around the
+brain; its largest component with the holes filled is the box, and its centroid is the centre of
+the next step.
+"""
+
 from __future__ import annotations
 
 import numpy as np
 import torch
-from scipy import ndimage
-from scipy.ndimage import binary_closing
+import torch.nn.functional as F
 
-from utils.image import normalize
-from utils.output.output_space import save_mask_and_masked
-from utils.pipeline.infer import forward_plane
+from utils.pipeline.infer import CENTER, Runner, clean_mask
 
-CROP = 16
+SPACING = 2  # the cropping model works at 2 mm
 
 
-def crop(voxel: np.ndarray, model: torch.nn.Module, device: torch.device, batch_size: int = 16, use_amp: bool = False) -> torch.Tensor:
-    """Apply a 2.5D cropping network across slices of `voxel` (shape: N, 256, 256)."""
-    return forward_plane(
-        voxel,
-        model=model,
-        device=device,
-        n_classes=1,
-        direction=None,
-        batch_size=batch_size,
-        use_amp=use_amp,
-        binary=True,
-    )
-
-
-def closing(voxel: np.ndarray) -> np.ndarray:
-    """Apply binary morphological closing to a 3D mask."""
-    selem = np.ones((3, 3, 3), dtype=bool)
-    return binary_closing(voxel, structure=selem, iterations=3)
-
-
-def cropping(
-    output_dir: str,
-    basename: str,
-    odata,
-    data,
-    cnet: torch.nn.Module,
-    device: torch.device,
-    output_ext: str = ".nii.gz",
-    output_space: str = "native",
-    batch_size: int = 16,
-    use_amp: bool = False,
-):
-    """
-    Perform 3D brain region cropping using CNet.
-
-    Returns:
-        tuple:
-            - numpy.ndarray: Cropped brain volume of shape (224, 224, 224).
-            - tuple[int, int, int]: (xd, yd, zd) shift applied to center the brain.
-    """
-    volume = data.get_fdata().astype("float32")
-    voxel = normalize(volume, "cropping", mode="t1")
-
-    coronal = voxel.transpose(1, 2, 0)
-    sagittal = voxel
-
-    out_c = crop(coronal, cnet, device, batch_size=batch_size, use_amp=use_amp).permute(2, 0, 1)
-    out_s = crop(sagittal, cnet, device, batch_size=batch_size, use_amp=use_amp)
-
-    out_e = (((out_c + out_s) / 2.0) > 0.5).cpu().numpy()
-    out_e = closing(out_e)
-
-    cropped = volume * out_e.astype("float32")
-
-    save_mask_and_masked(output_dir, basename, "cropped", out_e, odata, data, output_ext, output_space)
-
-    if not np.any(out_e):
-        return cropped[CROP:-CROP, CROP:-CROP, CROP:-CROP].copy(), (0, 0, 0)
-
-    x, y, z = map(int, ndimage.center_of_mass(out_e))
-    xd = 128 - x
-    yd = 120 - y
-    zd = 128 - z
-
-    cropped = np.roll(cropped, (xd, yd, zd), axis=(0, 1, 2))
-    cropped = cropped[CROP:-CROP, CROP:-CROP, CROP:-CROP]
-
-    return cropped, (xd, yd, zd)
+def cropping(x: np.ndarray, runner: Runner) -> tuple[np.ndarray, np.ndarray]:
+    """x: normalized 256^3 input -> (centre in 1 mm voxel coordinates, box as a 256^3 bool mask)."""
+    f = SPACING
+    small = F.avg_pool3d(torch.from_numpy(np.ascontiguousarray(x, dtype=np.float32))[None, None], f)[0, 0].numpy()
+    prob = runner.probabilities(small, {"crop": (0, 1, 2)})["crop"][1]
+    mask = clean_mask((prob > 0.5).cpu().numpy())
+    if not mask.any():  # should never happen; go on with the whole grid
+        return np.full(3, CENTER), np.ones(x.shape, bool)
+    centre = np.argwhere(mask).mean(0) * f + (f - 1) / 2  # 2 mm voxel j covers 1 mm voxels fj .. fj+f-1
+    box = mask.repeat(f, 0).repeat(f, 1).repeat(f, 2)
+    return centre, box

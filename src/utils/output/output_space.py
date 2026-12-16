@@ -1,8 +1,18 @@
+"""Writing the outputs, on the input grid ("native") and/or the 1 mm 256^3 processing grid ("conform").
+
+Every output is computed on the processing grid. For the native space it is mapped onto the grid of the
+N4-corrected input by nearest neighbour; the voxel correspondence is computed once per case
+(`NativeMap`) and reused by every image. Files are compressed and written in background threads
+(`Saver`), while the next steps run.
+"""
+
+from __future__ import annotations
+
 import os
+from concurrent.futures import Future, ThreadPoolExecutor
 
 import nibabel as nib
 import numpy as np
-from nibabel import processing
 
 OUTPUT_SPACE_CHOICES = ("native", "conform", "both")
 
@@ -25,96 +35,100 @@ def filename_suffix(space: str) -> str:
     return ""
 
 
-def to_native_nifti(array, odata, data, dtype):
-    nii = nib.Nifti1Image(array.astype(dtype), affine=data.affine)
-    header = odata.header
-    return processing.conform(
-        nii,
-        out_shape=(header["dim"][1], header["dim"][2], header["dim"][3]),
-        voxel_size=(header["pixdim"][1], header["pixdim"][2], header["pixdim"][3]),
-        order=0,
-    )
+def make_image(array: np.ndarray, affine: np.ndarray) -> nib.Nifti1Image:
+    img = nib.Nifti1Image(array, affine)
+    img.set_qform(affine, code=1)
+    img.set_sform(affine, code=1)
+    return img
 
 
-def to_conform_nifti(array, data, dtype):
-    return nib.Nifti1Image(array.astype(dtype), affine=data.affine)
+class Saver:
+    """Writes NIfTI files in background threads (gzip releases the GIL). `wait()` re-raises errors."""
+
+    def __init__(self, workers: int = 8) -> None:
+        self.pool = ThreadPoolExecutor(max_workers=workers)
+        self.jobs: list[Future] = []
+
+    def save(self, img: nib.Nifti1Image, path: str) -> None:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        self.jobs.append(self.pool.submit(nib.save, img, path))
+
+    def submit(self, fn, *args) -> None:
+        """Run any writer function in the background (e.g. a PNG)."""
+        self.jobs.append(self.pool.submit(fn, *args))
+
+    def wait(self) -> None:
+        jobs, self.jobs = self.jobs, []
+        for job in jobs:
+            job.result()
+
+    def close(self) -> None:
+        self.wait()
+        self.pool.shutdown()
 
 
-def save_label_volume(
-    output_dir,
-    subdir,
-    basename,
-    name,
-    array,
-    odata,
-    data,
-    output_ext,
-    output_space,
-    dtype=np.uint16,
-):
+class NativeMap:
+    """Nearest-neighbour correspondence from the processing grid (`data`) to the input grid (`odata`)."""
+
+    def __init__(self, odata: nib.Nifti1Image, data: nib.Nifti1Image) -> None:
+        self.shape = odata.shape[:3]
+        self.affine = odata.affine
+        m = np.linalg.inv(data.affine) @ odata.affine
+        n = data.shape[:3]
+        axes = [np.arange(s, dtype=np.float32) for s in self.shape]
+        flat = np.zeros(self.shape, np.int32)
+        valid = np.ones(self.shape, bool)
+        stride = (n[1] * n[2], n[2], 1)
+        for r in range(3):
+            c = (
+                m[r, 0] * axes[0][:, None, None]
+                + m[r, 1] * axes[1][None, :, None]
+                + m[r, 2] * axes[2][None, None, :]
+                + m[r, 3]
+            )
+            c = np.floor(c + 0.5).astype(np.int32)  # nearest, as scipy.ndimage.map_coordinates(order=0)
+            valid &= (c >= 0) & (c < n[r])
+            flat += np.clip(c, 0, n[r] - 1) * stride[r]
+        self.flat = flat
+        self.valid = valid
+
+    def __call__(self, array: np.ndarray) -> np.ndarray:
+        out = np.asarray(array).ravel()[self.flat]
+        out[~self.valid] = 0
+        return out
+
+
+def save_volume(saver, nmap, output_dir, subdir, basename, name, array, data, output_ext, output_space, dtype):
+    """One image (computed on the processing grid) in the requested space(s)."""
     for space in spaces_to_save(output_space):
-        dest = os.path.join(output_dir, output_subdir(subdir, space))
-        os.makedirs(dest, exist_ok=True)
-        if space == "native":
-            nii = to_native_nifti(array, odata, data, dtype)
-        else:
-            nii = to_conform_nifti(array, data, dtype)
-        nib.save(nii, os.path.join(dest, f"{basename}_{name}{filename_suffix(space)}{output_ext}"))
+        values = nmap(array) if space == "native" else array
+        affine = nmap.affine if space == "native" else data.affine
+        path = os.path.join(output_dir, output_subdir(subdir, space), f"{basename}_{name}{filename_suffix(space)}{output_ext}")
+        saver.save(make_image(values.astype(dtype), affine), path)
 
 
-def save_relabeled_volumes(
-    output_dir,
-    subdir,
-    basename,
-    array,
-    luts,
-    odata,
-    data,
-    output_ext,
-    output_space,
-    dtype=np.uint16,
-):
-    """Save one label volume per lookup table in `luts` ({name: lut}), each as lut[array].
-
-    The volume is resampled to the output grid once and every table is applied to the resampled labels.
-    Resampling uses nearest neighbour and lut[0] == 0, so this gives the same images as relabeling first and
-    resampling each level separately, with a single resampling instead of one per level.
-    """
+def save_relabeled_volumes(saver, nmap, output_dir, subdir, basename, labels, luts, data, output_ext, output_space):
+    """One label image per lookup table in `luts` ({name: lut}), each lut[labels]. The labels are
+    mapped to the output grid once and every table is applied to the mapped labels."""
     for space in spaces_to_save(output_space):
+        values = nmap(labels) if space == "native" else labels
+        affine = nmap.affine if space == "native" else data.affine
         dest = os.path.join(output_dir, output_subdir(subdir, space))
-        os.makedirs(dest, exist_ok=True)
-        if space == "native":
-            base = to_native_nifti(array, odata, data, dtype)
-        else:
-            base = to_conform_nifti(array, data, dtype)
-        values = np.asanyarray(base.dataobj)
-        index = np.clip(values, 0, None).astype(np.intp)
         for name, lut in luts.items():
-            relabeled = lut[index].astype(values.dtype)
-            nii = nib.Nifti1Image(relabeled, base.affine, base.header)
-            nib.save(nii, os.path.join(dest, f"{basename}_{name}{filename_suffix(space)}{output_ext}"))
+            path = os.path.join(dest, f"{basename}_{name}{filename_suffix(space)}{output_ext}")
+            saver.save(make_image(lut[values].astype(np.uint16), affine), path)
 
 
-def save_mask_and_masked(
-    output_dir,
-    basename,
-    suffix,
-    mask,
-    odata,
-    data,
-    output_ext,
-    output_space,
-):
+def save_mask_and_masked(saver, nmap, output_dir, basename, suffix, mask, odata, data, output_ext, output_space):
+    """<suffix>/<basename>_<suffix>_mask and <basename>_<suffix> (the image times the mask)."""
     for space in spaces_to_save(output_space):
         dest = os.path.join(output_dir, output_subdir(suffix, space))
-        os.makedirs(dest, exist_ok=True)
         if space == "native":
-            mask_nii = to_native_nifti(mask, odata, data, np.uint16)
-            masked = odata.get_fdata().astype(np.float32) * mask_nii.get_fdata().astype(np.int16)
-            masked_nii = nib.Nifti1Image(masked.astype(np.float32), affine=odata.affine)
+            m = nmap(mask).astype(bool)
+            image, affine = np.asarray(odata.dataobj, dtype=np.float32), nmap.affine
         else:
-            mask_nii = to_conform_nifti(mask, data, np.uint16)
-            masked = data.get_fdata().astype(np.float32) * mask.astype(np.float32)
-            masked_nii = nib.Nifti1Image(masked.astype(np.float32), affine=data.affine)
-        nib.save(mask_nii, os.path.join(dest, f"{basename}_{suffix}_mask{filename_suffix(space)}{output_ext}"))
-        nib.save(masked_nii, os.path.join(dest, f"{basename}_{suffix}{filename_suffix(space)}{output_ext}"))
+            m = np.asarray(mask, bool)
+            image, affine = np.asarray(data.dataobj, dtype=np.float32), data.affine
+        tag = filename_suffix(space)
+        saver.save(make_image(m.astype(np.uint16), affine), os.path.join(dest, f"{basename}_{suffix}_mask{tag}{output_ext}"))
+        saver.save(make_image(image * m, affine), os.path.join(dest, f"{basename}_{suffix}{tag}{output_ext}"))

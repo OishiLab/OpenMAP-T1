@@ -1,21 +1,21 @@
-![Cover](../media/Cover.png)
+![Cover](../../media/readme/Cover.png)
 
-![Explain](../media/Explain.png)
+![Explain](../../media/readme/Explain.png)
 
-![Explain](../media/Application.png)
+![Explain](../../media/readme/Application.png)
 
-# OpenMAP-T1 and OpenMAP-T1c
-![Figure3](../media/Representative.png)
+# OpenMAP-T1
+![Figure3](../../media/readme/Representative.png)
 
-**语言**: [English](../README.md) | [日本語 (Japanese)](README-ja.md) | [中文 (Chinese)](README-zh.md)
+**语言**: [English](../../README.md) | [日本語 (Japanese)](../ja/README.md) | [中文 (Chinese)](../zh/README.md)
 
 [![PubMed](https://img.shields.io/badge/PubMed-39523990-326599.svg)](https://pubmed.ncbi.nlm.nih.gov/39523990/)
 [![Human Brain Mapping](https://img.shields.io/badge/Published-Human%20Brain%20Mapping-%2300629B)](https://onlinelibrary.wiley.com/doi/full/10.1002/hbm.70063)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1fmfkxxZjChExnl5cHITYkNYgTu3MZ7Ql#scrollTo=xwZxyL5ewVNF)
 ![Python 3.12+](https://img.shields.io/badge/Python-3.12+-brightgreen.svg)
 [![HuggingFace Application](https://img.shields.io/badge/HuggingFace-Application-orange.svg)](https://huggingface.co/spaces/OishiLab/OpenMAP-T1)
-![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1%20%7C%20T1c-blue.svg)
-[![Speed: about 50 s per case on GPU](https://img.shields.io/badge/Speed-about%2050%20s%20per%20case%20on%20GPU-brightgreen.svg?logo=nvidia&logoColor=white)](#%EF%B8%8F-处理时间)
+![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1-blue.svg)
+[![Speed: about 30 s per case on GPU](https://img.shields.io/badge/Speed-about%2030%20s%20per%20case%20on%20GPU-brightgreen.svg?logo=nvidia&logoColor=white)](#%EF%B8%8F-处理时间)
 
 [![GitHub — 50 stars — 感谢](https://img.shields.io/badge/GitHub-50%20Stars%20%E2%80%94%20%E6%84%9F%E8%B0%A2!-D5312A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OishiLab/OpenMAP-T1)
 
@@ -35,13 +35,13 @@ The Richman Family Precision Medicine Center of Excellence in Alzheimer's Diseas
 ## 🧠 OpenMAP 系列
 OpenMAP 是将全脑划分为 280 个解剖区域的深度学习模型系列。
 
-- **OpenMAP-T1** 与 **OpenMAP-T1c** 都包含在本仓库中，输入均为 T1 加权 MRI。OpenMAP-T1 侧重于脑实质（尤其是白质）的精细分区。OpenMAP-T1c 使用从 T2 加权 MRI 配准得到的标签进行训练，更加关注脑沟、外侧裂和蛛网膜下腔脑池等 CSF 周边区域。
+- **OpenMAP-T1**（本仓库）以 T1 加权 MRI 为输入。本版本采用 OpenMAP-T1c 引入的区域定义（额沟、中央沟、顶沟的 CSF 分为外侧与内侧，外侧裂，蛛网膜下腔脑池）。OpenMAP-T1 与 OpenMAP-T1c 已合并为一个模型，不再有单独的 OpenMAP-T1c 模式。
 - 若需根据 T2 加权 MRI 对 CSF 进行更精细的分割，请使用 **[OpenMAP-T2](https://github.com/OishiLab/OpenMAP-T2)**。
 
 ## 📋 运行环境
-- **Python 3.12 及以上**（scipy 1.18 要求）。Docker 镜像使用仍提供 PyTorch wheel 的最新版本 Python 3.14.8。
-- **PyTorch 2.14 及以上**（`uv sync` 会自动安装；使用 pip 时需单独安装）
-- 其他固定版本：nibabel 5.4.2、pandas 3.0.6、scipy 1.18.1、SimpleITK 2.5.6、tqdm 4.70.1
+- **Python 3.12 或 3.13**（scipy 1.15 以及用于皮质厚度的 ANTsPy 仅提供到 Python 3.13 的 wheel）。Docker 镜像使用 Python 3.13.18。
+- **PyTorch 2.15 及以上**（`uv sync` 会自动安装；使用 pip 时需单独安装）
+- 其他固定版本：nibabel 5.4.2、numpy 2.3.5、pandas 3.0.6、scipy 1.15.3、SimpleITK 2.5.6、tqdm 4.70.1；`--thickness` 使用 antspyx 0.6.3（scipy 与 numpy 固定为 ANTsPy 支持的最新版本）
 
 # 📦 安装
 **OpenMAP-T1 基于 JHU-atlas，可在约 50 秒/例（GPU）内输出全脑 280 区分区结果。**
@@ -96,11 +96,11 @@ cd OpenMAP-T1
 ```
 2. 安装与你环境匹配的 PyTorch: https://pytorch.org/
 
-最新稳定版 PyTorch（2.15+）需要 **Python 3.11+**；本项目因 scipy 1.18 需要 **Python 3.12+**。
+最新稳定版 PyTorch（2.15+）需要 **Python 3.11+**；本项目需要 **Python 3.12 或 3.13**（scipy 1.15 与 ANTsPy 没有 Python 3.14 的 wheel）。
 
 选择环境后，页面会显示相应的安装命令。
 
-![image](../media/PyTorch.png)
+![image](../../media/readme/PyTorch.png)
 
 如需安装旧版 PyTorch，请访问：<br>
 https://pytorch.org/get-started/previous-versions/
@@ -109,42 +109,18 @@ https://pytorch.org/get-started/previous-versions/
 ```
 pip install -r requirements.txt
 ```
-4. 通过下方链接申请并下载 **OpenMAP-T1 v3** 预训练模型，放置到 `MODEL_FOLDER`。
+4. 通过下方链接申请并下载 **OpenMAP-T1** 预训练模型，放置到 `MODEL_FOLDER`。
 
 5. 即可运行 OpenMAP-T1！
 
-# 🐳 Docker 安装说明
-Docker 镜像基于 `python:3.14.8-slim`，使用从 `uv.lock` 导出的 `requirements_for_docker.txt` 安装依赖。更新依赖后可运行：
-```
-uv export --no-hashes --no-emit-project --no-dev -o requirements_for_docker.txt
-```
-
-1. 构建 Docker 镜像
-
-该命令会根据当前目录中的 `Dockerfile` 及文件创建名为 `openmap-t1` 的镜像。
-```bash
-docker build -t openmap-t1 .
-```
-* `docker build`：根据 `Dockerfile` 中的说明构建镜像。
-* `-t openmap-t1`：为镜像指定名称标签，便于后续引用。
-* `.`：构建上下文为当前目录。
-
-2. 运行 Docker 容器
-```bash
-docker run --rm -it -v "$(pwd):/app" openmap-t1 -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER
-```
-* `docker run`：从镜像启动新容器。
-* `--rm`：容器停止后自动删除，避免残留已停止的容器。
-* `-it`：组合选项，`-i` 保持标准输入打开，`-t` 分配伪终端，便于交互。
-* `-v "$(pwd):/app"`：将当前目录挂载到容器内的 `/app`，主机与容器可共享文件。
-* `openmap-t1`：镜像名称，需先通过 `docker build -t openmap-t1 .` 构建。
-* `-i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER`：传递给应用程序的参数。请将 `INPUT_FOLDER`、`OUTPUT_FOLDER` 和 `MODEL_FOLDER` 替换为挂载目录 `/app` 下存在的路径（例如 `input`、`output`、`model`）。
+# 🐳 Docker
+在 Docker 容器中构建和运行 OpenMAP-T1（包括在 Docker 中使用 GPU）的方法，请参见 **[docs/zh/docker.md](docker.md)**。
 
 # ⬇️ 预训练模型下载
 可通过以下链接申请下载：
 [预训练模型下载链接](https://forms.office.com/Pages/ResponsePage.aspx?id=OPSkn-axO0eAP4b4rt8N7Iz6VabmlEBIhG4j3FiMk75UQUxBMkVPTzlIQTQ1UEZJSFY1NURDNzRERC4u)
 
-![image](../media/Download_pretrained.png)
+![image](../../media/readme/Download_pretrained.png)
 
 # 💻 所有命令
 OpenMAP-T1 使用简单。可在 Linux、macOS 或 Windows 的终端中运行，支持 CPU 和 GPU；GPU 速度更快，建议优先使用。以下是最小示例。
@@ -163,26 +139,28 @@ python3 src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER
 ```
 
 ```bash
-# Docker
-docker run --rm -it -v "$(pwd):/app" openmap-t1 -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER
-```
-
-```bash
 # 可选：将输出保存为 .nii（默认输出为 .nii.gz）
 python3 src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER --output-ext .nii
 ```
 
 * **-i INPUT_FOLDER**：输入脑 MRI 图像所在目录（或单个 `.nii` / `.nii.gz` 文件）。
 * **-o OUTPUT_FOLDER**：结果输出目录，不存在时会自动创建。
-* **-m MODEL_FOLDER**：包含预训练模型的目录（例如 OpenMAP-T1 使用 `model/V3`，OpenMAP-T1c 使用 `model/OpenMAP-T1c`）。
-* **--mode {auto, t1, t1c}**：指定运行的流程类型。默认为 `auto`，会根据 `-m` 中的模型权重（142 类 `PNet` 为 `t1`，139 类 `PNet` 为 `t1c`）自动识别。
+* **-m MODEL_FOLDER**：包含预训练模型（`cropping.pth`、`stripping.pth`、`parcellation.pth`）的目录。
 * **--output-ext {.nii.gz, .nii}**：输出 NIfTI 扩展名，默认为 `.nii.gz`。
-* **--output-space {native, conform, both}**：`cropped/`、`stripped/`、`parcellated/` 中 NIfTI 的体素网格。默认为 `native`。
+* **--output-space {native, conform, both}**：`cropped/`、`stripped/`、`parcellated/`、`thickness/` 中 NIfTI 的体素网格。默认为 `native`。
    * `native`：重采样回 N4 校正后的 canonical 输入网格（默认；文件名与旧版相同）。
    * `conform`：保持 1 mm 等方 256³ 处理网格；文件名带 `_1mm` 后缀。
    * `both`：同时保存两种版本；1 mm 文件保存在 `conform/` 下，文件名带 `_1mm`。
+* **--thickness**：同时使用 [ANTsPy](https://github.com/ANTsX/ANTsPy) 的 DiReCT（KellyKapowski）测量皮质厚度。需要 `antspyx`（`uv sync --extra thickness`；`requirements.txt` 和 Docker 镜像中已包含），在 CPU 上每例约增加 15 分钟。参见[皮质厚度](#-皮质厚度)。
+* **--no-n4**：跳过 N4 偏置场校正（适用于已校正的图像）。
 * **--batch-size**：每次前向推理处理的 2.5D 切片数，默认为 `16`。
 * **--no-amp**：禁用 CUDA 自动混合精度（AMP），以全精度运行推理。
+
+## 📏 皮质厚度
+使用 `--thickness` 时，OpenMAP-T1 基于自身的分区结果，采用 ANTs 的 DiReCT 算法（`ants.kelly_kapowski`，即 `antsCorticalThickness.sh` 的方法，参数相同）测量皮质厚度。280 个区域被归为灰质（大脑皮质，不含海马和海马伞）、白质（其他所有脑区，包括深部灰质、脑干和小脑）和 CSF（脑沟、脑裂、脑池和脑室）。皮质厚度在 1 mm 处理网格上计算。
+
+* `thickness/A_thickness.nii.gz`：皮质厚度图（mm，皮质以外为 0）。
+* `csv/A_Thickness_Type1_Level5.csv` … `csv/A_Thickness_Type1_Level2.csv`：每个皮质区域的平均皮质厚度（mm，区域内体素的平均值）。仅输出含有皮质区域的层级，即 Type1 Level2（大脑皮质）至 Level5。Type1 Level1 与 Type2 将皮质与其他组织合并，因此没有皮质厚度表。海马和海马伞不计算皮质厚度，因此 `CerebralCortex`（Level2）与 `Limbic`（Level3）为其余皮质的平均值。
 
 ## 输出空间
 推理在内部的 1 mm 等方网格上进行。默认将分区图与中间掩膜重采样回 N4 校正后的 canonical 输入几何（`native`）。若需保持 1 mm 网格或同时保存两种版本，请使用 `--output-space`：
@@ -216,11 +194,6 @@ uv run python src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLD
 python3 src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER --only-face-cropping
 ```
 
-```bash
-# Docker
-docker run --rm -it -v "$(pwd):/app" openmap-t1 -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER --only-face-cropping
-```
-
 * **仅去颅骨**：若只需去颅骨并跳过其他步骤。去颅骨以人脸裁剪为前提，裁剪步骤不会被跳过：
 
 ```bash
@@ -233,21 +206,8 @@ uv run python src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLD
 python3 src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER --only-skull-stripping
 ```
 
-```bash
-# Docker
-docker run --rm -it -v "$(pwd):/app" openmap-t1 -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER --only-skull-stripping
-```
-
 ## ⚡ GPU 使用
 OpenMAP-T1 在检测到 GPU 时会自动使用 CUDA（启动时显示 `Using device: cuda`）。建议尽可能使用 GPU 运行。单次运行使用一块 GPU。
-
-在 **Linux 或 Windows（WSL2）+ NVIDIA GPU** 上于 Docker 内使用 GPU 前，需先安装 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html)。若不添加 `--gpus`，即使在 GPU 主机上容器内也常回落为 CPU。
-
-Docker 使用 GPU 的示例：
-
-```bash
-docker run --rm -it --gpus all -v "$(pwd):/app" openmap-t1 -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER
-```
 
 **本地**指定 GPU（例如 GPU 1）时，在命令前添加 `CUDA_VISIBLE_DEVICES=N`：
 
@@ -261,30 +221,23 @@ CUDA_VISIBLE_DEVICES=1 uv run python src/parcellation.py -i INPUT_FOLDER -o OUTP
 CUDA_VISIBLE_DEVICES=1 python3 src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER
 ```
 
-Docker 中也可同样指定（例如主机 GPU 1）：
-
-```bash
-docker run --rm -it --gpus '"device=1"' -v "$(pwd):/app" openmap-t1 -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER
-```
-
-在 **macOS** 上，Docker 运行于 Linux 虚拟机，无法使用主机 Apple Silicon GPU（MPS）。Mac 上若需 MPS 加速请使用原生安装（`uv` 或 `pip`）；Docker 请按 CPU 运行考虑。
-
 Windows 用户若出现错误，请将 `python3` 改为 `python`。
 
 ## ⏱️ 处理时间
-**使用 GPU 时，1 例约 50 秒即可完成**（RTX 2080 Ti，含启动与模型加载；处理本身约 35 秒）。在输入文件夹中放入多张图像时，模型只加载一次，因此从第 2 例起，每例用时与下表的“单例处理”大致相同。
+**使用 GPU 时，1 例约 30 秒即可完成**（RTX 3090，含启动与模型加载；单例处理约 17～20 秒）。在输入文件夹中放入多张图像时，模型只加载一次，因此从第 2 例起，每例用时与下表的“单例处理”大致相同。使用 `--thickness` 时，每例另需约 15 分钟（CPU）。
 
-以下为对 1 例 T1 加权图像使用默认设置（`--output-space native`）运行 1 次的实测值。处理时间会因图像大小、硬件以及机器的其他负载而异。
+以下为默认设置（`--output-space native`）下的实测值。处理时间会因图像大小、硬件以及机器的其他负载而异。
 
-| 环境 | 设备 | 单例处理 | 总计（含启动与模型加载） |
+| 环境 | 设备 | 单例处理 | 单例总计（含启动与模型加载） |
 |---|---|---|---|
-| NVIDIA GeForce RTX 2080 Ti（1 块），启用 AMP | CUDA | 约 35 秒 | 约 49 秒 |
-| 仅 CPU（28 核） | CPU | 约 280 秒（4 分 39 秒） | 约 290 秒（4 分 48 秒） |
-| MacBook，Apple M3，16 GB 内存 | MPS | 约 155 秒 | 约 160 秒 |
+| NVIDIA GeForce RTX 3090（1 块），启用 AMP | CUDA | 约 17～20 秒 | 约 32 秒 |
+| 仅 CPU（24 核） | CPU | 约 196 秒（3 分 16 秒） | 约 210 秒（3 分 30 秒） |
 
-在一台机器上首次运行可能因预热而较慢。在 Apple Silicon 上，同时运行占用大量内存的其他应用会明显拖慢处理速度。
+每次运行的第一例可能因预热而较慢。在 Apple Silicon 上，同时运行占用大量内存的其他应用会明显拖慢处理速度。
 
 # 文件夹结构
+各输出图像和表格的内容（附图）请参见 **[docs/zh/outputs.md](outputs.md)**。
+
 输入图像须为 NIfTI 格式（`.nii` 或 `.nii.gz`）。默认输出为 `.nii.gz`（可用 `--output-ext .nii` 改为 `.nii`）。
 
 下列目录树为 `--output-space native`（重采样回 N4 校正后的 canonical 输入网格）的默认结构。`--output-space conform` 使用相同子文件夹名，但文件保持 1 mm 网格，文件名带 `_1mm`（例如 `A_Type1_Level5_1mm.nii.gz`）。`--output-space both` 在下列 native 结构之外，将 1 mm 版本额外保存于 `conform/`（例如 `conform/parcellated/A_Type1_Level5_1mm.nii.gz`）。
@@ -312,7 +265,8 @@ OUTPUT_FOLDER/
    │   │   ├── A_Type2_Level3.csv
    │   │   ├── A_Type2_Level4.csv
    │   │   ├── A_Type2_Level5.csv
-   │   │   └── A_SylvianRatio.csv   # 仅在 OpenMAP-T1c 模式（t1c）下生成
+   │   │   ├── A_SylvianRatio.csv
+   │   │   └── A_Thickness_*.csv     # 仅 --thickness 时（Type1 Level2～5）
    │   ├── original
    │   │   ├── A_N4.nii.gz
    │   │   └── A.nii.gz
@@ -327,9 +281,14 @@ OUTPUT_FOLDER/
    │   │   ├── A_Type2_Level3.nii.gz
    │   │   ├── A_Type2_Level4.nii.gz
    │   │   └── A_Type2_Level5.nii.gz
+   │   ├── qc                       # 目视检查用（PNG，一张轴状面切片）
+   │   │   ├── A_qc.png             # cropping | skull stripping | parcellation
+   │   │   └── A_thickness.png      # 仅 --thickness 时
    │   ├── stripped
    │   │   ├── A_stripped_mask.nii.gz
    │   │   └── A_stripped.nii.gz
+   │   ├── thickness                # 仅 --thickness 时
+   │   │   └── A_thickness.nii.gz
    │   └── conform/                 # 仅 --output-space both 时
    │       ├── cropped/
    │       │   ├── A_cropped_mask_1mm.nii.gz
@@ -342,28 +301,27 @@ OUTPUT_FOLDER/
    ├── ...
 
 MODEL_FOLDER/
-   ├ CNet/CNet.pth
-   ├ SSNet/SSNet.pth
-   ├ PNet/PNet.pth
-   └ HNet/HNet.pth
+   ├ cropping.pth
+   ├ stripping.pth
+   └ parcellation.pth
 ```
 
-预训练模型每个网络使用一个权重文件（OpenMAP-T1 为 `model/V3`，OpenMAP-T1c 为 `model/OpenMAP-T1c`）。`PNet`（以及 OpenMAP-T1c 的 `HNet`）使用单一模型处理所有切面，推理时通过编码切面方向加以区分。
+OpenMAP-T1 使用 3 个 2.5D U-Net，分别应用于矢状面、冠状面和轴状面切片并平均其概率：`cropping` 以 2 mm 分辨率定位头部，`stripping` 提取颅内容积，`parcellation` 预测左右合并的 139 类及左右半球，并组合为 280 个区域。随后按几何规则将额沟、中央沟和顶沟分为外侧与内侧。旧版本的权重（`CNet`、`SSNet`、`PNet`、`HNet`）不能用于本版本。
 
 运行时的所有终端输出（标准输出、标准错误及进度日志）都会自动保存在 `OUTPUT_FOLDER` 根目录下的 `processing_log.txt` 中。
 
 若处理失败、被短接标志跳过，或全脑标签体积异常偏小（默认：1 mm 等方网格上 &lt; 10,000 mm³），会记录在 `OUTPUT_FOLDER` 根目录的 `failed_cases.csv` 中。列包括：`case_id`、`input_path`、`status`（`failed`、`skipped` 或 `low_volume`）、`reason`、`total_brain_volume_mm3`。
 
 ## 🗺️ Level 元数据（JHU-Atlas）
-[`level/`](../level/) 文件夹包含 JHU-atlas 分层定义与映射表，分别整理在 `level/OpenMAP-T1/`（标准 OpenMAP-T1）和 `level/OpenMAP-T1c/`（包含脑沟 CSF 内外分割及蛛网膜下腔脑池的 OpenMAP-T1c）下。
+[`level/`](../../level/) 文件夹包含 JHU-atlas 分层定义与映射表（采用 OpenMAP-T1c 引入的区域定义，包括脑沟 CSF 内外分割及蛛网膜下腔脑池）。
 
-- `level/OpenMAP-T1/OpenMAP-T1_multilevel_lookup_table_dictionary.csv` 与 `level/OpenMAP-T1c/OpenMAP-T1c_multilevel_lookup_table_dictionary.csv` 记录了 **Type1 Level5** 的正式 ROI 名称及其多层级映射关系。
-- Type1 文本字典在各自子文件夹下命名为 `Type1Level1.txt` 到 `Type1Level5.txt`。
-- Type2 文本字典在相同的子文件夹下命名为 `Type2Level1.txt` 到 `Type2Level5.txt`。每行格式为 `编号<TAB>名称`，与分区图像中的标签值以及 CSV 文件的列顺序一一对应。
-- 在 OpenMAP-T1c 中，Type2 Level5 将额状沟、中央沟和顶沟各自的外侧与内侧脑沟 CSF 合并为一个标签；Level3 的对应关系则将左右蛛网膜下腔池合并。
+- `level/OpenMAP-T1_multilevel_lookup_table_dictionary.csv` 记录了 **Type1 Level5** 的正式 ROI 名称及其多层级映射关系。
+- Type1 文本字典命名为 `Type1Level1.txt` 到 `Type1Level5.txt`。
+- Type2 文本字典命名为 `Type2Level1.txt` 到 `Type2Level5.txt`。每行格式为 `编号<TAB>名称`，与分区图像中的标签值以及 CSV 文件的列顺序一一对应。
+- Type2 Level5 将额沟、中央沟和顶沟各自的外侧与内侧脑沟 CSF 合并为一个标签；Level3 的对应关系则将左右蛛网膜下腔池合并。
 
 # 📎 补充信息
-![supplementary_level](../media/Multilevel.png)
+![supplementary_level](../../media/readme/Multilevel.png)
 OpenMAP-T1 将全脑划分为五级层次结构，最粗级别为 8 个结构，最细级别为 280 个结构。
 
 * 如需进一步可视化和详细分析，可使用 [3D Slicer](https://www.slicer.org/)。3D Slicer 是免费开源的医学图像计算平台，提供分割、配准和 3D 可视化工具，适合探索 OpenMAP-T1 生成的分区图。
@@ -372,7 +330,7 @@ OpenMAP-T1 将全脑划分为五级层次结构，最粗级别为 8 个结构，
 
 # ❓ 常见问题（FAQ）
 * **OpenMAP-T1 的主要贡献是什么？**<br>
-使用 GPU 时，OpenMAP-T1 可在约 50 秒内处理一张 T1 加权图像；即使仅使用 CPU，约 5 分钟即可完成（参见[处理时间](#%EF%B8%8F-处理时间)）。此外，OpenMAP-T1 对成像环境差异和脑萎缩具有较高鲁棒性。
+使用 GPU 时，OpenMAP-T1 可在约 30 秒内处理一张 T1 加权图像；仅使用 CPU 时约 3.5 分钟（参见[处理时间](#%EF%B8%8F-处理时间)）。此外，OpenMAP-T1 对成像环境差异和脑萎缩具有较高鲁棒性。
 
 * **OpenMAP-T1 使用哪个图谱？**<br>
 OpenMAP-T1 采用 JHU 图谱。
@@ -386,12 +344,8 @@ OpenMAP-T1 采用 JHU 图谱。
 * **OpenMAP-T1 是否支持 MacBook 的 Apple Silicon（MPS）？**<br>
 支持。OpenMAP-T1 在 Apple Silicon Mac（M 系列芯片）上支持 MPS（Metal Performance Shaders）。可用时会自动使用 MPS 加速，比纯 CPU 更快。
 
-* **OpenMAP-T1 和 OpenMAP-T1c 有何区别？**<br>
-OpenMAP-T1 旨在对脑实质（尤其是白质结构）进行精细分区；而 OpenMAP-T1c 使用从 T2 加权 MRI 配准得到的标签进行训练，更加侧重于脑脊液（CSF）周边区域（如脑沟、外侧裂及蛛网膜下腔脑池等）的分割。如果您希望对 CSF 进行更加精细和准确的分割（在有 T2 加权图像的情况下），推荐使用 [OpenMAP-T2](https://github.com/OishiLab/OpenMAP-T2)。<br>
-![OpenMAP-T1 vs OpenMAP-T1c](../media/OpenMAP-T1_vs_OpenMAP-T1c.png)
-
-* **为什么 OpenMAP-T1 和 OpenMAP-T1c 的部分 CSF 标签并不一致？**<br>
-自 [MRICloud](https://mricloud.org/) 时期以来，JHU 图谱一直在持续扩展。OpenMAP-T1 沿用传统定义（V10B）。OpenMAP-T1c 使用的是修订后的图谱，其中部分 CSF 解剖区域已被更新，因此有些 CSF 标签与 OpenMAP-T1 并非一一对应。
+* **OpenMAP-T1c 怎么样了？**<br>
+以前的版本有两种：侧重脑实质的 OpenMAP-T1，以及使用从 T2 加权 MRI 配准的标签训练、更加关注脑沟、外侧裂和蛛网膜下腔脑池等 CSF 的 OpenMAP-T1c。本版本是使用两者合并后的标签训练的单一模型，并采用 OpenMAP-T1c 的区域定义。自 [MRICloud](https://mricloud.org/) 时期以来，JHU 图谱一直在持续扩展；以前的 OpenMAP-T1 沿用传统定义（V10B），因此其输出中有些 CSF 标签与本版本并非一一对应。如果您希望对 CSF 进行更加精细和准确的分割（在有 T2 加权图像的情况下），推荐使用 [OpenMAP-T2](https://github.com/OishiLab/OpenMAP-T2)。
 
 * **Type 1 和 Type 2 有何区别？**<br>
 Type 1 将脑表面结构分为皮层和皮层下白质，通常用于大多数情况。Type 2 将皮层和皮层下白质作为单一 ROI 输出，适用于希望减少 ROI 数量或使用低分辨率 PET 量化局部脑血流量等参数时。
@@ -400,7 +354,7 @@ Type 1 将脑表面结构分为皮层和皮层下白质，通常用于大多数�
 单位为立方毫米（mm³）。数值为整数，是因为在预处理中将图像 conform 到 1×1×1 mm 各向同性体素后，以各 ROI 的体素数计算体积，每个体素对应 1 mm³。默认将 NIfTI 分区图重采样回 N4 校正后的 canonical 输入几何（`--output-space native`）。若也需要与 CSV 相同 1 mm 网格的 NIfTI，请使用 `--output-space conform` 或 `both`（1 mm 版文件名带 `_1mm`）。
 
 * **`{basename}_SylvianRatio.csv`（例如 `A_SylvianRatio.csv`）是什么？**<br>
-该文件在 OpenMAP-T1c 模式（`t1c`）下生成，记录双侧外侧裂（Sylvian fissure）体积与额叶、中央沟及顶叶脑沟 CSF 总体积之比：`(Sylvian Fissure L+R) / (Frontal Sulcus LR + Central Sulcus LR + Parietal Sulcus LR)`。可用于定量评估特发性正常压力脑积水（iNPH）中的蛛网膜下腔不成比例扩大（DESH）等特征。
+该文件记录双侧外侧裂（Sylvian fissure）体积与额叶、中央沟及顶叶脑沟 CSF 总体积之比：`(Sylvian Fissure L+R) / (Frontal Sulcus LR + Central Sulcus LR + Parietal Sulcus LR)`。可用于定量评估特发性正常压力脑积水（iNPH）中的蛛网膜下腔不成比例扩大（DESH）等特征。
 
 * **`failed_cases.csv` 记录什么内容？**<br>
 批量处理结束时，若有失败、被 `--only-face-cropping` / `--only-skull-stripping` 跳过，或全脑标签体积异常偏小（默认 &lt; 10,000 mm³）的病例，会在 `OUTPUT_FOLDER` 下生成 `failed_cases.csv`。

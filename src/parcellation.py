@@ -2,28 +2,34 @@ import argparse
 import glob
 import os
 import sys
+import time
 from functools import partial
 
+import numpy as np
 import torch
 from tqdm import tqdm as std_tqdm
 
 # tqdm wrapper with dynamic terminal width
 tqdm = partial(std_tqdm, dynamic_ncols=True)
 
-import nibabel as nib
-import numpy as np
-
 # Project-local utilities
-from utils.models.load_model import MODE_CHOICES, load_model
+from utils.models.load_model import load_model
 from utils.output.make_csv import make_csv
 from utils.output.make_level import create_parcellated_images
-from utils.output.output_space import OUTPUT_SPACE_CHOICES, save_label_volume
+from utils.output.output_space import (
+    OUTPUT_SPACE_CHOICES,
+    NativeMap,
+    Saver,
+    make_image,
+    save_mask_and_masked,
+    save_volume,
+)
 from utils.output.processing_log import ProcessingLog, capture_console_output
+from utils.output.qc import QCWriter
 from utils.pipeline.cropping import cropping
-from utils.pipeline.hemisphere import hemisphere
+from utils.pipeline.infer import Runner
 from utils.pipeline.parcellate import parcellation
-from utils.pipeline.postprocessing import postprocessing
-from utils.pipeline.preprocessing import preprocessing
+from utils.pipeline.preprocessing import load_canonical, preprocessing
 from utils.pipeline.stripping import stripping
 
 
@@ -34,11 +40,11 @@ def create_parser():
     Returns:
         argparse.Namespace: Parsed command-line arguments.
     """
-    parser = argparse.ArgumentParser(description="Run inference with OpenMAP-T1 / OpenMAP-T1c on T1-weighted brain MRI.")
+    parser = argparse.ArgumentParser(description="Run OpenMAP-T1 on T1-weighted brain MRI.")
     parser.add_argument(
         "-i",
         required=True,
-        help="Input folder containing one or more NIfTI files (.nii or .nii.gz).",
+        help="Input NIfTI file (.nii or .nii.gz) or a folder containing NIfTI files (searched recursively).",
     )
     parser.add_argument(
         "-o",
@@ -48,18 +54,7 @@ def create_parser():
     parser.add_argument(
         "-m",
         required=True,
-        help="Folder containing pretrained model weights (OpenMAP-T1 or OpenMAP-T1c).",
-    )
-    parser.add_argument(
-        "--mode",
-        default="auto",
-        choices=list(MODE_CHOICES),
-        help=(
-            "Pipeline variant to run. "
-            "'auto': detect from model weights in -m (142-class PNet -> t1, 139-class PNet -> t1c). "
-            "'t1': OpenMAP-T1. "
-            "'t1c': OpenMAP-T1c."
-        ),
+        help="Folder containing the pretrained models (cropping.pth, stripping.pth, parcellation.pth).",
     )
     parser.add_argument(
         "--output-ext",
@@ -73,10 +68,20 @@ def create_parser():
         choices=list(OUTPUT_SPACE_CHOICES),
         help=(
             "Geometry for saved NIfTI outputs. "
-            "'native': resample to the N4-corrected canonical input grid (default). "
-            "'conform': keep the 1 mm isotropic 256³ processing grid. "
+            "'native': the N4-corrected canonical input grid (default). "
+            "'conform': the 1 mm isotropic 256³ processing grid. "
             "'both': write both versions (1 mm outputs under conform/)."
         ),
+    )
+    parser.add_argument(
+        "--thickness",
+        action="store_true",
+        help="Also measure the cortical thickness with ANTsPy (DiReCT / KellyKapowski). Requires antspyx; adds about 15 minutes per case on the CPU.",
+    )
+    parser.add_argument(
+        "--no-n4",
+        action="store_true",
+        help="Skip the N4 bias field correction (for images that are already bias-corrected).",
     )
     parser.add_argument(
         "--batch-size",
@@ -106,25 +111,54 @@ def create_parser():
     args = parser.parse_args()
     if args.batch_size < 1:
         parser.error("--batch-size must be >= 1")
+    if args.thickness:
+        try:
+            import ants  # noqa: F401
+        except ImportError:
+            parser.error("--thickness needs ANTsPy: pip install antspyx")
     print("Parsed arguments:", args)
     return args
 
 
+def find_inputs(path: str) -> list[str]:
+    if os.path.isfile(path):
+        if not (path.endswith(".nii") or path.endswith(".nii.gz")):
+            print(f"Error: Input file {path} is not a NIfTI file (.nii or .nii.gz).")
+            sys.exit(1)
+        print(f"Input file {path} exists.")
+        return [path]
+    if os.path.isdir(path):
+        print(f"Input directory {path} exists.")
+        found = sorted(
+            sorted(glob.glob(os.path.join(path, "**/*.nii"), recursive=True))
+            + sorted(glob.glob(os.path.join(path, "**/*.nii.gz"), recursive=True))
+        )
+        print(f"Found {len(found)} NIfTI files in {path}")
+        return found
+    print(f"Error: Input path {path} does not exist.")
+    sys.exit(1)
+
+
+def case_name(path: str) -> str:
+    basename = os.path.basename(path)
+    for ext in (".nii.gz", ".nii"):
+        if basename.endswith(ext):
+            return basename[: -len(ext)]
+    return basename
+
+
 def main():
     """
-    Execute the OpenMAP-T1 / OpenMAP-T1c parcellation pipeline.
+    Execute the OpenMAP-T1 pipeline.
 
     Processing outline per input NIfTI:
-      1) Read image and convert to canonical orientation; persist a float32 copy.
-      2) Preprocess and standardize image for downstream networks.
-      3) Face cropping (cnet) → optional early exit.
-      4) Skull stripping (ssnet) → optional early exit.
-      5) Whole-brain parcellation (pnet).
-      6) Hemisphere separation (hnet).
-      7) Post-processing to reconcile labels and geometry.
-      8) Volume quantification and CSV export.
-      9) Conform output back to original geometry and save Level 5 labels.
-     10) Generate auxiliary parcellated images for visualization.
+      1) Read the image in canonical (RAS+) orientation; N4 bias correction; conform to 256³ at 1 mm.
+      2) Cropping: the box around the head (2 mm model) and its centre.
+      3) Skull stripping: the intracranial volume (ICV).
+      4) Parcellation: 280 regions inside the ICV (139 merged classes + hemisphere, combined;
+         sulci split into external / internal parts).
+      5) Volume CSVs for every level; label images for every level.
+      6) Optional cortical thickness (ANTsPy DiReCT) and its regional CSVs.
     """
     with capture_console_output() as console_log:
         # Citation block printed at runtime for proper attribution.
@@ -140,7 +174,6 @@ def main():
             "#######################################################################\n"
         )
 
-        # Parse command-line arguments.
         opt = create_parser()
         console_log.bind_output_folder(opt.o)
 
@@ -153,174 +186,119 @@ def main():
             device = torch.device("cpu")
         use_amp = (not opt.no_amp) and device.type == "cuda"
         if device.type == "cuda":
-            # Input sizes are fixed (224x224 / 256x256 slices), so let cuDNN pick the fastest convolution kernels.
             torch.backends.cudnn.benchmark = True
         print(f"Using device: {device} (amp={use_amp})")
 
-        # Load pretrained models required by the pipeline components.
         try:
-            cnet, ssnet, pnet, hnet = load_model(opt, device)
+            print("Loading models:")
+            models = load_model(opt.m, device)
+            runners = {task: Runner(model, device, batch_size=opt.batch_size, amp=use_amp) for task, model in models.items()}
             print("Load complete !!")
         except Exception as e:
             print(f"Error during model loading: {e}")
             sys.exit(1)
 
-        # Basic sanity check on input path (accepts either a directory or a single NIfTI file).
-        if os.path.isfile(opt.i):
-            if not (opt.i.endswith(".nii") or opt.i.endswith(".nii.gz")):
-                print(f"Error: Input file {opt.i} is not a NIfTI file (.nii or .nii.gz).")
-                sys.exit(1)
-            pathes = [opt.i]
-            print(f"Input file {opt.i} exists.")
-        elif os.path.isdir(opt.i):
-            print(f"Input directory {opt.i} exists.")
-            # Enumerate NIfTI inputs recursively, supporting both .nii and .nii.gz.
-            pathes = sorted(
-                sorted(glob.glob(os.path.join(opt.i, "**/*.nii"), recursive=True))
-                + sorted(glob.glob(os.path.join(opt.i, "**/*.nii.gz"), recursive=True))
-            )
-            print(f"Found {len(pathes)} NIfTI files in {opt.i}")
-        else:
-            print(f"Error: Input path {opt.i} does not exist.")
-            sys.exit(1)
-
+        pathes = find_inputs(opt.i)
         processing_log = ProcessingLog()
         os.makedirs(opt.o, exist_ok=True)
+        saver = Saver()
+        ext, space = opt.output_ext, opt.output_space
 
-        # Process each input image independently.
-        for path in tqdm(pathes):
-            basename = None
+        # The files of a case are written in the background while the next case is preprocessed;
+        # `pending` is the case whose files may still be being written.
+        pending = None
+
+        def finish_writing():
+            nonlocal pending
+            if pending is None:
+                return
             try:
-                # Derive a clean base name without any extension.
-                basename = os.path.splitext(os.path.basename(path))[0]
-                if basename.endswith(".nii"):
-                    # Handles the .nii.gz case where os.path.splitext removes only .gz.
-                    basename = os.path.splitext(basename)[0]
+                saver.wait()
+            except Exception as e:
+                print(f"Error writing the outputs of {pending[0]}: {e}")
+                processing_log.add_failed(pending[0], pending[1], f"writing outputs: {e}")
+            pending = None
 
-                # Create a per-case output subdirectory.
+        for path in tqdm(pathes):
+            basename = case_name(path)
+            try:
+                t0 = time.time()
                 output_dir = os.path.join(opt.o, basename)
                 os.makedirs(output_dir, exist_ok=True)
 
-                # Load image, reorient to RAS+ canonical, and drop degenerate dimensions.
-                odata = nib.squeeze_image(nib.as_closest_canonical(nib.load(path)))
+                # 1) canonical copy, N4, conform
+                original = load_canonical(path)
+                odata, data, x = preprocessing(original, device, n4=not opt.no_n4)
+                finish_writing()
+                saver.save(make_image(original.get_fdata(dtype="float32"), original.affine), os.path.join(output_dir, "original", f"{basename}{ext}"))
+                if not opt.no_n4:
+                    saver.save(make_image(odata.get_fdata(dtype="float32"), odata.affine), os.path.join(output_dir, "original", f"{basename}_N4{ext}"))
+                nmap = NativeMap(odata, data) if space in ("native", "both") else None
+                t1 = time.time()
 
-                # Persist a canonicalized float32 copy for provenance.
-                nii = nib.Nifti1Image(odata.get_fdata().astype(np.float32), affine=odata.affine)
-                os.makedirs(os.path.join(output_dir, "original"), exist_ok=True)
-                nib.save(nii, os.path.join(output_dir, f"original/{basename}{opt.output_ext}"))
-
-                # Preprocessing: intensity normalization, spacing/orientation harmonization, etc.
-                odata, data = preprocessing(path, output_dir, basename, opt.output_ext)
-
-                # Face cropping using the cropping network (returns cropped volume + spatial shift).
-                cropped, shift = cropping(
-                    output_dir,
-                    basename,
-                    odata,
-                    data,
-                    cnet,
-                    device,
-                    opt.output_ext,
-                    opt.output_space,
-                    batch_size=opt.batch_size,
-                    use_amp=use_amp,
-                )
-
-                # Early exit if the user requested cropping only.
+                # 2) cropping
+                centre, box = cropping(x, runners["cropping"])
+                save_mask_and_masked(saver, nmap, output_dir, basename, "cropped", box, odata, data, ext, space)
+                qc = QCWriter(saver, output_dir, basename, np.asarray(data.dataobj), centre)
+                qc.cropping(box)
                 if opt.only_face_cropping:
-                    processing_log.add_skipped(
-                        path,
-                        basename,
-                        "Pipeline stopped early (--only-face-cropping).",
-                    )
+                    processing_log.add_skipped(path, basename, "Pipeline stopped early (--only-face-cropping).")
+                    qc.finish()
+                    pending = (path, basename)
                     continue
 
-                # Skull stripping (brain extraction).
-                stripped = stripping(
-                    output_dir,
-                    basename,
-                    cropped,
-                    odata,
-                    data,
-                    ssnet,
-                    shift,
-                    device,
-                    opt.output_ext,
-                    opt.output_space,
-                    mode=opt.mode,
-                    batch_size=opt.batch_size,
-                    use_amp=use_amp,
-                )
-
-                # Early exit if the user requested up to skull stripping only.
+                # 3) skull stripping
+                icv = stripping(x, centre, box, runners["stripping"])
+                if not icv.any():
+                    raise RuntimeError("no intracranial voxel found")
+                save_mask_and_masked(saver, nmap, output_dir, basename, "stripped", icv, odata, data, ext, space)
+                qc.stripping(icv)
                 if opt.only_skull_stripping:
-                    processing_log.add_skipped(
-                        path,
-                        basename,
-                        "Pipeline stopped early (--only-skull-stripping).",
-                    )
+                    processing_log.add_skipped(path, basename, "Pipeline stopped early (--only-skull-stripping).")
+                    qc.finish()
+                    pending = (path, basename)
                     continue
 
-                # Parcellation into anatomical labels.
-                parcellated = parcellation(
-                    stripped,
-                    pnet,
-                    device,
-                    mode=opt.mode,
-                    batch_size=opt.batch_size,
-                    use_amp=use_amp,
+                # 4) parcellation
+                labels = parcellation(x, icv, runners["parcellation"])
+                t2 = time.time()
+
+                # 5) volumes and label images
+                processing_log.check_low_volume(path, basename, labels)
+                make_csv(labels, output_dir, basename)
+                create_parcellated_images(saver, nmap, labels, output_dir, basename, data, ext, space)
+                qc.parcellated(labels)
+
+                # 6) cortical thickness
+                if opt.thickness:
+                    from utils.output.thickness import cortical_thickness, make_thickness_csv
+
+                    t3 = time.time()
+                    thickness = cortical_thickness(labels)
+                    save_volume(saver, nmap, output_dir, "thickness", basename, "thickness", thickness, data, ext, space, "float32")
+                    make_thickness_csv(labels, thickness, output_dir, basename)
+                    qc.thickness(thickness)
+                    print(f"{basename}: cortical thickness {time.time() - t3:.1f} s")
+
+                pending = (path, basename)
+                print(
+                    f"{basename}: ICV {icv.sum() / 1000:.0f} mL (preprocess {t1 - t0:.1f} s, networks {t2 - t1:.1f} s, "
+                    f"total {time.time() - t0:.1f} s)"
                 )
-
-                # Hemisphere mask/labels to distinguish left/right brain.
-                separated = hemisphere(
-                    stripped,
-                    hnet,
-                    device,
-                    mode=opt.mode,
-                    batch_size=opt.batch_size,
-                    use_amp=use_amp,
-                )
-
-                # Post-processing to fuse parcellation with hemisphere info and to restore shifts.
-                output = postprocessing(parcellated, separated, shift, device, mode=opt.mode)
-
-                processing_log.check_low_volume(path, basename, output)
-
-                # Quantify regional volumes and export to CSV.
-                df = make_csv(output, output_dir, basename, mode=opt.mode)
-
-                save_label_volume(
-                    output_dir,
-                    "parcellated",
-                    basename,
-                    "Type1_Level5",
-                    output,
-                    odata,
-                    data,
-                    opt.output_ext,
-                    opt.output_space,
-                )
-
-                create_parcellated_images(
-                    output,
-                    output_dir,
-                    basename,
-                    odata,
-                    data,
-                    opt.output_ext,
-                    opt.output_space,
-                    mode=opt.mode,
-                )
-
-                # Explicit cleanup of large arrays to ease memory pressure in long batches.
-                del odata, data
 
             except Exception as e:
                 # Robust per-file error isolation: proceed to the next case on failure.
+                finish_writing()
+                try:
+                    saver.wait()  # files of this (failed) case
+                except Exception:
+                    pass
                 print(f"Error processing {path}: {e}")
-                processing_log.add_failed(path, basename or os.path.basename(path), str(e))
+                processing_log.add_failed(path, basename, str(e))
                 continue
 
+        finish_writing()
+        saver.close()
         processing_log.save(opt.o)
     return
 

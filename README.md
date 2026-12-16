@@ -1,21 +1,21 @@
-![Cover](media/Cover.png)
+![Cover](media/readme/Cover.png)
 
-![Explain](media/Explain.png)
+![Explain](media/readme/Explain.png)
 
-![Explain](media/Application.png)
+![Explain](media/readme/Application.png)
 
-# OpenMAP-T1 and OpenMAP-T1c
-![Figure3](media/Representative.png)
+# OpenMAP-T1
+![Figure3](media/readme/Representative.png)
 
-**Languages**: [English](README.md) | [日本語 (Japanese)](docs/README-ja.md) | [中文 (Chinese)](docs/README-zh.md)
+**Languages**: [English](README.md) | [日本語 (Japanese)](docs/ja/README.md) | [中文 (Chinese)](docs/zh/README.md)
 
 [![PubMed](https://img.shields.io/badge/PubMed-39523990-326599.svg)](https://pubmed.ncbi.nlm.nih.gov/39523990/)
 [![Human Brain Mapping](https://img.shields.io/badge/Published-Human%20Brain%20Mapping-%2300629B)](https://onlinelibrary.wiley.com/doi/full/10.1002/hbm.70063)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1fmfkxxZjChExnl5cHITYkNYgTu3MZ7Ql#scrollTo=xwZxyL5ewVNF)
 ![Python 3.12+](https://img.shields.io/badge/Python-3.12+-brightgreen.svg)
 [![HuggingFace Application](https://img.shields.io/badge/HuggingFace-Application-orange.svg)](https://huggingface.co/spaces/OishiLab/OpenMAP-T1)
-![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1%20%7C%20T1c-blue.svg)
-[![Speed: about 50 s per case on GPU](https://img.shields.io/badge/Speed-about%2050%20s%20per%20case%20on%20GPU-brightgreen.svg?logo=nvidia&logoColor=white)](#%EF%B8%8F-processing-time)
+![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1-blue.svg)
+[![Speed: about 30 s per case on GPU](https://img.shields.io/badge/Speed-about%2030%20s%20per%20case%20on%20GPU-brightgreen.svg?logo=nvidia&logoColor=white)](#%EF%B8%8F-processing-time)
 
 [![Thank you — 50 GitHub stars](https://img.shields.io/badge/thank%20you!-50%20GitHub%20stars-D5312A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OishiLab/OpenMAP-T1)
 
@@ -35,13 +35,13 @@ Published in **Human Brain Mapping**<br>
 ## 🧠 OpenMAP series
 OpenMAP is a family of deep-learning models that parcellate the whole brain into 280 anatomical regions.
 
-- **OpenMAP-T1** and **OpenMAP-T1c** are both included in this repository and take a T1-weighted MRI. OpenMAP-T1 is aimed at detailed parcellation of the brain parenchyma, especially white matter. OpenMAP-T1c is trained on labels registered from T2-weighted MRI and pays more attention to CSF around the cortical sulci, Sylvian fissures, and subarachnoid cisterns.
+- **OpenMAP-T1** (this repository) takes a T1-weighted MRI. This version uses the region definitions that were introduced with OpenMAP-T1c (CSF of the cortical sulci split into external and internal parts, Sylvian fissures, and subarachnoid cisterns), so OpenMAP-T1 and OpenMAP-T1c are now one model and there is no separate OpenMAP-T1c mode.
 - For finer CSF segmentation from a T2-weighted MRI, use **[OpenMAP-T2](https://github.com/OishiLab/OpenMAP-T2)**.
 
 ## 📋 Requirements
-- **Python 3.12 or later** (required by scipy 1.18). The Docker image uses Python 3.14.8, the newest release that still has PyTorch wheels.
-- **PyTorch 2.14 or later** (installed automatically with `uv sync`; install separately when using pip)
-- Other pinned libraries: nibabel 5.4.2, pandas 3.0.6, scipy 1.18.1, SimpleITK 2.5.6, tqdm 4.70.1
+- **Python 3.12 or 3.13** (scipy 1.15 and ANTsPy, used for the cortical thickness, have wheels up to Python 3.13). The Docker image uses Python 3.13.18.
+- **PyTorch 2.15 or later** (installed automatically with `uv sync`; install separately when using pip)
+- Other pinned libraries: nibabel 5.4.2, numpy 2.3.5, pandas 3.0.6, scipy 1.15.3, SimpleITK 2.5.6, tqdm 4.70.1; antspyx 0.6.3 for `--thickness` (scipy and numpy are pinned to the newest versions ANTsPy supports)
 
 # 📦 Installation
 **OpenMAP-T1 parcellates the whole brain into 280 anatomical regions based on JHU-atlas in 50 (sec/case).**
@@ -97,11 +97,11 @@ cd OpenMAP-T1
 2. Install PyTorch compatible with your environment.<br>
 https://pytorch.org/
 
-The latest stable PyTorch (2.15+) requires **Python 3.11 or later**; this project requires **Python 3.12 or later** because of scipy 1.18.
+The latest stable PyTorch (2.15+) requires **Python 3.11 or later**; this project requires **Python 3.12 or 3.13** (scipy 1.15 and ANTsPy have no wheels for Python 3.14).
 
 Once you select your environment, the required commands will be displayed.
 
-![image](media/PyTorch.png)
+![image](media/readme/PyTorch.png)
 
 If you want to install an older PyTorch environment, you can download it from the link below.<br>
 https://pytorch.org/get-started/previous-versions/
@@ -110,59 +110,18 @@ https://pytorch.org/get-started/previous-versions/
 ```
 pip install -r requirements.txt
 ```
-4. Please apply and download the **OpenMAP-T1 v3** pre-trained model from the link below and place it in `MODEL_FOLDER` on your server.
+4. Please apply and download the **OpenMAP-T1** pre-trained model from the link below and place it in `MODEL_FOLDER` on your server.
 
 5. You can run OpenMAP-T1!
 
-# 🐳 Docker Installation Instruction
-The Docker image is based on `python:3.14.8-slim` and installs dependencies from `requirements_for_docker.txt`, which is exported from `uv.lock`. To regenerate it after dependency updates, run:
-```
-uv export --no-hashes --no-emit-project --no-dev -o requirements_for_docker.txt
-```
-
-1. Build the Docker Image
-
-In summary, this command creates a Docker image named "openmap-t1" based on the Dockerfile and files in your current directory.
-```bash
-docker build -t openmap-t1 .
-```
-* `docker build`: This command builds a Docker image using the instructions provided in the Dockerfile.
-* `-t openmap-t1`: The `-t` flag tags the image with the name "openmap-t1". This makes it easier to refer to later.
-* `.`: The dot represents the build context, which means Docker will look for the Dockerfile and other necessary files in the current directory.
-
-2. Run the Docker Container
-```bash
-docker run --rm -it -v "$(pwd):/app" openmap-t1 -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER
-```
-* `docker run`: This starts a new container from a Docker image.
-* `--rm`: Automatically removes the container when it stops running, keeping your system clean by not leaving behind stopped containers.
-
-* `-it`
-Combines two options:
-   * `-i` keeps STDIN open (interactive mode).
-   * `-t` allocates a pseudo-TTY (allows terminal-like interaction).
-
-Together, these options let you interact with the container through your terminal if needed.
-
-* `-v "$(pwd):/app"`: Mounts your current working directory (the result of `$(pwd)`) into the `/app` directory inside the container. This means:
-   * Any files in your current folder are available inside the container under `/app`.
-   * Any changes made inside the container (like output files) will be reflected on your host system.
-
-* `openmap-t1`: This is the name of the Docker image from which the container is created. It should have been built previously using a command like `docker build -t openmap-t1 .`.
-
-* `-i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER`
-These are the command-line arguments passed to the application running inside the container:
-   * `-i INPUT_FOLDER`: Specifies the input folder path.
-   * `-o OUTPUT_FOLDER`: Specifies the output folder path.
-   * `-m MODEL_FOLDER`: Specifies the model folder path.
-
-  Replace `INPUT_FOLDER`, `OUTPUT_FOLDER`, and `MODEL_FOLDER` with the appropriate directory names or paths that exist within the mounted `/app` directory (for example, `input`, `output`, and `model`).
+# 🐳 Docker
+To build and run OpenMAP-T1 in a Docker container (including GPU use in Docker), see **[docs/en/docker.md](docs/en/docker.md)**.
 
 # ⬇️ How to download the pretrained model.
 You can get the pretrained model from this link.
 [Link of pretrained model](https://forms.office.com/Pages/ResponsePage.aspx?id=OPSkn-axO0eAP4b4rt8N7Iz6VabmlEBIhG4j3FiMk75UQUxBMkVPTzlIQTQ1UEZJSFY1NURDNzRERC4u)
 
-![image](media/Download_pretrained.png)
+![image](media/readme/Download_pretrained.png)
 
 # 💻 All Commands
 Using OpenMAP-T1 is straightforward. You can use it in a terminal on Linux, macOS, or Windows. We provide CPU as well as GPU support. Running on GPU is a lot faster though and should always be preferred. Here is a minimal example of how you can use OpenMAP-T1.
@@ -181,26 +140,28 @@ python3 src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER
 ```
 
 ```bash
-# Docker
-docker run --rm -it -v "$(pwd):/app" openmap-t1 -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER
-```
-
-```bash
 # Save outputs as .nii (optional; default is .nii.gz)
 python3 src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER --output-ext .nii
 ```
 
 * **-i INPUT_FOLDER**: Specifies the folder containing the input brain MRI images (or a single `.nii` / `.nii.gz` file).
 * **-o OUTPUT_FOLDER**: Defines the folder where the results will be saved. This folder will be created automatically if it does not exist.
-* **-m MODEL_FOLDER**: Indicates the folder containing the pretrained models for processing (e.g., `model/V3` for OpenMAP-T1 or `model/OpenMAP-T1c` for OpenMAP-T1c).
-* **--mode {auto, t1, t1c}**: Pipeline variant to run. Default is `auto`, which automatically detects `t1` (142-class `PNet`) or `t1c` (139-class `PNet` with sulcal CSF internal/external subdivision) from the weights in `-m`.
+* **-m MODEL_FOLDER**: Indicates the folder containing the pretrained models (`cropping.pth`, `stripping.pth`, `parcellation.pth`).
 * **--output-ext {.nii.gz, .nii}**: Output extension for generated NIfTI files. Default is `.nii.gz`.
-* **--output-space {native, conform, both}**: Voxel grid for saved NIfTI outputs in `cropped/`, `stripped/`, and `parcellated/`. Default is `native`.
+* **--output-space {native, conform, both}**: Voxel grid for saved NIfTI outputs in `cropped/`, `stripped/`, `parcellated/`, and `thickness/`. Default is `native`.
    * `native`: Resample to the N4-corrected canonical input grid (default; same filenames as in earlier releases).
    * `conform`: Keep the 1 mm isotropic 256³ processing grid; filenames include the `_1mm` suffix.
    * `both`: Write both versions; 1 mm files are saved under `conform/` with the `_1mm` suffix.
+* **--thickness**: Also measure the cortical thickness with [ANTsPy](https://github.com/ANTsX/ANTsPy) (DiReCT / KellyKapowski). Requires `antspyx` (`uv sync --extra thickness`; included in `requirements.txt` and in the Docker image) and adds about 15 minutes per case on the CPU. See [Cortical Thickness](#-cortical-thickness).
+* **--no-n4**: Skip the N4 bias field correction (for images that are already bias-corrected).
 * **--batch-size**: Number of 2.5D slices processed per forward pass. Default is `16`.
 * **--no-amp**: Disable CUDA automatic mixed precision (run CUDA inference in full precision).
+
+## 📏 Cortical Thickness
+With `--thickness`, OpenMAP-T1 measures the cortical thickness from its own parcellation with the DiReCT algorithm of ANTs (`ants.kelly_kapowski`, the method of `antsCorticalThickness.sh`, with the same parameters). The 280 regions are grouped into grey matter (the cerebral cortex, without the hippocampus and fimbria), white matter (every other brain region, including deep grey matter, brainstem and cerebellum), and CSF (sulci, fissures, cisterns and ventricles). The thickness is computed on the 1 mm processing grid.
+
+* `thickness/A_thickness.nii.gz`: thickness map in mm (0 outside the cortex).
+* `csv/A_Thickness_Type1_Level5.csv` … `csv/A_Thickness_Type1_Level2.csv`: mean thickness (mm) of every cortical region (the mean over its voxels), for the levels that have cortical regions: Type1 Level2 (cerebral cortex) to Level5. Type1 Level1 and Type2 merge the cortex with other tissue and have no thickness table. The hippocampus and fimbria have no thickness, so `CerebralCortex` (Level2) and `Limbic` (Level3) are the means over the rest of the cortex.
 
 ## Output Space
 Inference runs on a 1 mm isotropic grid internally. By default, saved parcellation maps and intermediate masks are resampled back to the N4-corrected canonical input geometry (`native`). To keep outputs on the 1 mm grid, or to save both grids, use `--output-space`:
@@ -234,11 +195,6 @@ uv run python src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLD
 python3 src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER --only-face-cropping
 ```
 
-```bash
-# Docker
-docker run --rm -it -v "$(pwd):/app" openmap-t1 -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER --only-face-cropping
-```
-
 * **Only Skull Stripping**: If you want to perform only skull stripping and skip all other processing steps, use the skull stripping flag. Note that skull stripping requires face cropping as a prerequisite, so face cropping is not considered one of the "other processing" steps that are skipped, use:
 
 ```bash
@@ -251,21 +207,8 @@ uv run python src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLD
 python3 src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER --only-skull-stripping
 ```
 
-```bash
-# Docker
-docker run --rm -it -v "$(pwd):/app" openmap-t1 -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER --only-skull-stripping
-```
-
 ## ⚡ Using GPU
 OpenMAP-T1 selects CUDA automatically when a GPU is available (`Using device: cuda` at startup). GPU execution is much faster than CPU and is recommended whenever possible. Each run uses a single GPU.
-
-On **Linux or Windows (WSL2) with an NVIDIA GPU**, install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html) before using GPU inside Docker. Without `--gpus`, the container typically falls back to CPU even on a GPU host.
-
-Docker example with GPU:
-
-```bash
-docker run --rm -it --gpus all -v "$(pwd):/app" openmap-t1 -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER
-```
 
 To pin a **specific GPU** locally (for example, GPU 1), prepend `CUDA_VISIBLE_DEVICES=N`:
 
@@ -279,30 +222,23 @@ CUDA_VISIBLE_DEVICES=1 uv run python src/parcellation.py -i INPUT_FOLDER -o OUTP
 CUDA_VISIBLE_DEVICES=1 python3 src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER
 ```
 
-The same idea in Docker (for example, host GPU 1):
-
-```bash
-docker run --rm -it --gpus '"device=1"' -v "$(pwd):/app" openmap-t1 -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER
-```
-
-On **macOS**, Docker runs in a Linux VM and cannot use the host Apple Silicon GPU (MPS). Use a native install (`uv` or `pip`) on Mac for MPS acceleration, or run Docker on CPU.
-
 If an error occurs for Windows users, please change `python3` to `python`.
 
 ## ⏱️ Processing Time
-**On a GPU, one case finishes in about 50 seconds** (RTX 2080 Ti, including startup and model loading; about 35 s of processing). When you put several images in the input folder, the models are loaded only once, so each additional case takes about the per-case processing time shown below.
+**On a GPU, one case finishes in about 30 seconds** (RTX 3090, including startup and model loading; about 17-20 s of processing per case). When you put several images in the input folder, the models are loaded only once, so each additional case takes about the per-case processing time shown below. `--thickness` adds about 15 minutes per case (CPU).
 
-Measured on one T1-weighted case (single run, default options, `--output-space native`). Times vary with image size, hardware, and other load on the machine.
+Measured with default options (`--output-space native`). Times vary with image size, hardware, and other load on the machine.
 
-| Environment | Device | Per-case processing | Total (incl. startup and model loading) |
+| Environment | Device | Per-case processing | Total for one case (incl. startup and model loading) |
 |---|---|---|---|
-| NVIDIA GeForce RTX 2080 Ti (1 GPU), AMP enabled | CUDA | about 35 s | about 49 s |
-| CPU only (28 cores) | CPU | about 280 s (4 min 39 s) | about 290 s (4 min 48 s) |
-| MacBook, Apple M3, 16 GB memory | MPS | about 155 s | about 160 s |
+| NVIDIA GeForce RTX 3090 (1 GPU), AMP enabled | CUDA | about 17-20 s | about 32 s |
+| CPU only (24 cores) | CPU | about 196 s (3 min 16 s) | about 210 s (3 min 30 s) |
 
-The first run on a machine can be slower because of warm-up. On Apple Silicon, running other memory-heavy applications at the same time can slow processing noticeably.
+The first case of a run can be slower because of warm-up. On Apple Silicon, running other memory-heavy applications at the same time can slow processing noticeably.
 
 # Folder
+What each output map and table contains, with figures, is explained in **[docs/en/outputs.md](docs/en/outputs.md)** ([日本語](docs/ja/outputs.md)).
+
 All input images must be NIfTI files (`.nii` or `.nii.gz`). By default, generated NIfTI outputs are saved as `.nii.gz` (use `--output-ext .nii` to save as `.nii`).
 
 The tree below shows the default layout with `--output-space native` (outputs resampled to the N4-corrected canonical input grid). With `--output-space conform`, the same subfolder names are used, but files remain on the 1 mm grid and include `_1mm` in the filename (for example, `A_Type1_Level5_1mm.nii.gz`). With `--output-space both`, the native layout is written as shown, and 1 mm copies are added under `conform/` (for example, `conform/parcellated/A_Type1_Level5_1mm.nii.gz`).
@@ -330,7 +266,8 @@ OUTPUT_FOLDER/
    │   │   ├── A_Type2_Level3.csv
    │   │   ├── A_Type2_Level4.csv
    │   │   ├── A_Type2_Level5.csv
-   │   │   └── A_SylvianRatio.csv   # only in OpenMAP-T1c mode (t1c)
+   │   │   ├── A_SylvianRatio.csv
+   │   │   └── A_Thickness_*.csv     # only with --thickness (Type1 Level2-5)
    │   ├── original
    │   │   ├── A_N4.nii.gz
    │   │   └── A.nii.gz
@@ -345,9 +282,14 @@ OUTPUT_FOLDER/
    │   │   ├── A_Type2_Level3.nii.gz
    │   │   ├── A_Type2_Level4.nii.gz
    │   │   └── A_Type2_Level5.nii.gz
+   │   ├── qc                       # quick visual check (PNG, one axial slice)
+   │   │   ├── A_qc.png             # cropping | skull stripping | parcellation
+   │   │   └── A_thickness.png      # only with --thickness
    │   ├── stripped
    │   │   ├── A_stripped_mask.nii.gz
    │   │   └── A_stripped.nii.gz
+   │   ├── thickness                # only with --thickness
+   │   │   └── A_thickness.nii.gz
    │   └── conform/                 # only with --output-space both
    │       ├── cropped/
    │       │   ├── A_cropped_mask_1mm.nii.gz
@@ -360,28 +302,27 @@ OUTPUT_FOLDER/
    ├── ...
 
 MODEL_FOLDER/
-   ├ CNet/CNet.pth
-   ├ SSNet/SSNet.pth
-   ├ PNet/PNet.pth
-   └ HNet/HNet.pth
+   ├ cropping.pth
+   ├ stripping.pth
+   └ parcellation.pth
 ```
 
-The pretrained models use one weight file per network (`model/V3` for OpenMAP-T1, `model/OpenMAP-T1c` for OpenMAP-T1c). `PNet` (and `HNet` in OpenMAP-T1c) uses a single model for all anatomical views; orientation is encoded at inference time.
+OpenMAP-T1 runs three 2.5D U-Nets, each applied to the sagittal, coronal, and axial slices with their probabilities averaged: `cropping` finds the head at 2 mm, `stripping` extracts the intracranial volume, and `parcellation` predicts 139 classes (left and right merged) together with the hemisphere, which are combined into the 280 regions. The external and internal parts of the frontal, central, and parietal sulci are then separated by a geometric rule. Weights of earlier releases (`CNet`, `SSNet`, `PNet`, `HNet`) are not supported by this version.
 
 All runtime console messages (stdout, stderr, and progress logs) are automatically saved to `processing_log.txt` at the root of `OUTPUT_FOLDER`.
 
 If any case fails, is skipped by a short-circuit flag, or yields a clearly abnormal total brain volume (default: &lt; 10,000 mm³ on the 1 mm isotropic grid), it is listed in `failed_cases.csv` at the root of `OUTPUT_FOLDER`. Columns: `case_id`, `input_path`, `status` (`failed`, `skipped`, or `low_volume`), `reason`, and `total_brain_volume_mm3`.
 
 ## 🗺️ Level Metadata (JHU-Atlas)
-The [`level/`](level/) folder contains lookup tables and hierarchy definitions related to the JHU-atlas-based parcellation, organized into `level/OpenMAP-T1/` (standard OpenMAP-T1) and `level/OpenMAP-T1c/` (OpenMAP-T1c with internal/external sulcal CSF and subarachnoid cistern definitions).
+The [`level/`](level/) folder contains lookup tables and hierarchy definitions related to the JHU-atlas-based parcellation (the region definitions introduced with OpenMAP-T1c: internal/external sulcal CSF and subarachnoid cisterns).
 
-- `level/OpenMAP-T1/OpenMAP-T1_multilevel_lookup_table_dictionary.csv` and `level/OpenMAP-T1c/OpenMAP-T1c_multilevel_lookup_table_dictionary.csv` include the official ROI names for **Type1 Level5** and their corresponding multilevel mappings.
-- Type1 text dictionaries are named `Type1Level1.txt` to `Type1Level5.txt` inside each subfolder (`level/OpenMAP-T1/` and `level/OpenMAP-T1c/`).
-- Type2 text dictionaries are named `Type2Level1.txt` to `Type2Level5.txt` in the same subfolders. Each line is `number<TAB>name`, matching the label values in the parcellated images and the column order of the CSV files.
-- In OpenMAP-T1c, Type2 Level5 merges the external and internal sulcal CSF of each frontal, central, and parietal sulcus into one label, and the Level3 mappings merge the left and right subarachnoid cisterns.
+- `level/OpenMAP-T1_multilevel_lookup_table_dictionary.csv` includes the official ROI names for **Type1 Level5** and their corresponding multilevel mappings.
+- Type1 text dictionaries are named `Type1Level1.txt` to `Type1Level5.txt`.
+- Type2 text dictionaries are named `Type2Level1.txt` to `Type2Level5.txt`. Each line is `number<TAB>name`, matching the label values in the parcellated images and the column order of the CSV files.
+- Type2 Level5 merges the external and internal sulcal CSF of each frontal, central, and parietal sulcus into one label, and the Level3 mappings merge the left and right subarachnoid cisterns.
 
 # 📎 Supplementary information
-![supplementary_level](media/Multilevel.png)
+![supplementary_level](media/readme/Multilevel.png)
 The OpenMAP-T1 parcellates the entire brain into five hierarchical structural levels, with the coarsest level comprising eight structures and the finest level comprising 280 structures.
 
 * For additional visualization and detailed analysis, you can also utilize [3D Slicer](https://www.slicer.org/). 3D Slicer is a free, open-source platform for medical image computing that provides robust tools for segmentation, registration, and 3D visualization, making it an excellent choice for exploring the parcellation maps generated by OpenMAP-T1.
@@ -391,7 +332,7 @@ The OpenMAP-T1 parcellates the entire brain into five hierarchical structural le
 
 # ❓ FAQ
 * **What are the contributions of OpenMAP-T1?**<br>
-On a GPU, OpenMAP-T1 processes a T1-weighted image in about 50 seconds. Even on a CPU only, processing completes in about 5 minutes (see [Processing Time](#%EF%B8%8F-processing-time)). Moreover, OpenMAP-T1 is highly robust against variations in imaging environments and brain atrophy.
+On a GPU, OpenMAP-T1 processes a T1-weighted image in about 30 seconds, and on a CPU only in about 3.5 minutes (see [Processing Time](#%EF%B8%8F-processing-time)). Moreover, OpenMAP-T1 is highly robust against variations in imaging environments and brain atrophy.
 
 * **Which atlas is used in OpenMAP-T1?**<br>
 OpenMAP-T1 employs the JHU atlas.
@@ -405,12 +346,8 @@ We ran all our experiments on NVIDIA RTX3090 GPUs with 24 GB memory. For inferen
 * **Can OpenMAP-T1 use Apple Silicon (MPS) on MacBook?**<br>
 Yes. OpenMAP-T1 supports MPS (Metal Performance Shaders) on Apple Silicon Macs (M-series chips). When running on a MacBook with Apple Silicon, it automatically uses MPS for GPU acceleration if available, which is faster than CPU-only execution.
 
-* **What is the difference between OpenMAP-T1 and OpenMAP-T1c?**<br>
-OpenMAP-T1 is designed for detailed parcellation of the brain parenchyma, with a particular focus on white matter structures. In contrast, OpenMAP-T1c is trained using labels registered from T2-weighted MRI, placing greater emphasis on the segmentation of perivascular and subarachnoid CSF spaces (such as cortical sulci, Sylvian fissures, and subarachnoid cisterns). If you want even more detailed and accurate CSF segmentation (when T2-weighted MRI is available), we recommend using [OpenMAP-T2](https://github.com/OishiLab/OpenMAP-T2).<br>
-![OpenMAP-T1 vs OpenMAP-T1c](media/OpenMAP-T1_vs_OpenMAP-T1c.png)
-
-* **Why do some CSF labels differ between OpenMAP-T1 and OpenMAP-T1c?**<br>
-The JHU atlas has continued to be extended since the [MRICloud](https://mricloud.org/) era. OpenMAP-T1 follows the conventional definition (V10B). OpenMAP-T1c uses a revised atlas in which some CSF anatomical regions have been updated, so a few CSF labels do not correspond one to one with OpenMAP-T1.
+* **What happened to OpenMAP-T1c?**<br>
+Earlier releases offered two variants: OpenMAP-T1, focused on the brain parenchyma, and OpenMAP-T1c, trained on labels registered from T2-weighted MRI with more attention to the CSF of the cortical sulci, Sylvian fissures, and subarachnoid cisterns. This version is a single model trained on labels that combine both, and it uses the OpenMAP-T1c region definitions. The JHU atlas has continued to be extended since the [MRICloud](https://mricloud.org/) era; the earlier OpenMAP-T1 followed the conventional definition (V10B), so a few CSF labels of its outputs do not correspond one to one with this version. If you want even more detailed and accurate CSF segmentation (when T2-weighted MRI is available), we recommend using [OpenMAP-T2](https://github.com/OishiLab/OpenMAP-T2).
 
 * **What is the difference between Type 1 and Type 2?**<br>
 Type 1 outputs the brain surface structure by separating it into the cortex and the subcortical white matter. Typically, Type 1 is used in most cases. In contrast, Type 2 outputs the cortex and the subcortical white matter as a single ROI. Type 2 may be employed when it is desirable to minimize the number of ROIs in data analysis or when quantifying parameters such as regional cerebral blood flow using low-resolution PET images.
@@ -419,7 +356,7 @@ Type 1 outputs the brain surface structure by separating it into the cortex and 
 Volumes are in cubic millimeters (mm³). They are reported as integers with no fractional part because they are computed as voxel counts per region on the preprocessed image that has been conformed to 1 × 1 × 1 mm isotropic spacing, so each voxel represents exactly 1 mm³. By default, saved NIfTI parcellation maps are resampled back to the N4-corrected canonical input geometry (`--output-space native`). Use `--output-space conform` or `both` if you also want NIfTI files on the same 1 mm grid as the CSV volumes (filenames include `_1mm`).
 
 * **What is `{basename}_SylvianRatio.csv` (e.g., `A_SylvianRatio.csv`)?**<br>
-Generated in OpenMAP-T1c mode (`t1c`), this file reports the ratio of the bilateral Sylvian fissure volume to the total sulcal CSF volume of the frontal, central, and parietal sulci: `(Sylvian Fissure L+R) / (Frontal Sulcus LR + Central Sulcus LR + Parietal Sulcus LR)`. It is intended as a quantitative index for evaluating conditions such as Disproportionately Enlarged Subarachnoid Space Hydrocephalus (DESH) in idiopathic normal pressure hydrocephalus (iNPH).
+This file reports the ratio of the bilateral Sylvian fissure volume to the total sulcal CSF volume of the frontal, central, and parietal sulci: `(Sylvian Fissure L+R) / (Frontal Sulcus LR + Central Sulcus LR + Parietal Sulcus LR)`. It is intended as a quantitative index for evaluating conditions such as Disproportionately Enlarged Subarachnoid Space Hydrocephalus (DESH) in idiopathic normal pressure hydrocephalus (iNPH).
 
 * **What is recorded in `failed_cases.csv`?**<br>
 At the end of a batch run, OpenMAP-T1 writes `failed_cases.csv` under `OUTPUT_FOLDER` when at least one case failed, was skipped by `--only-face-cropping` / `--only-skull-stripping`, or produced an abnormally small total labeled brain volume (&lt; 10,000 mm³ by default).

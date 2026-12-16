@@ -1,104 +1,52 @@
-"""Multi-view 2.5D brain parcellation (142 classes for OpenMAP-T1, 139 classes for OpenMAP-T1c)."""
+"""Step 3, parcellation: the 280 regions inside the ICV.
+
+A 224^3 cube around the ICV centroid is masked by the ICV grown by 4 mm and re-normalized. The model
+predicts 139 merged classes (all three planes) and the hemisphere (coronal and axial planes: a
+sagittal slice cannot tell left from right). They are combined into the 280 labels inside the ICV
+(the ICV outline is the stripping model's), and the sulci are split into external / internal parts.
+"""
 
 from __future__ import annotations
 
 import numpy as np
-import torch
-import torch.nn as nn
+from scipy import ndimage
 
-from utils.image import normalize
-from utils.pipeline.infer import DIRECTION_VALUE, forward_plane
+from utils.pipeline.infer import Runner, put_cube, take_cube
+from utils.pipeline.labels import load_label_space
+from utils.pipeline.preprocessing import normalize_intensity
+from utils.pipeline.sulci import split_sulci
 
-
-# Number of most likely classes kept per voxel and plane. Summing the top-K probabilities of the three planes
-# instead of all classes gives the same label wherever the other classes are negligible, and avoids holding
-# every class probability (about 6 GB for 142 classes on a 224^3 grid) in host memory.
-TOPK = 10
+SIZE = 224
+MASK_MM = 4.0
 
 
-def _num_classes(model: nn.Module, default: int = 142) -> int:
-    dconv0 = getattr(model, "dconv0", None)
-    if dconv0 is not None and hasattr(dconv0, "out_channels"):
-        return int(dconv0.out_channels)
-    return default
+def parcellation(x: np.ndarray, icv: np.ndarray, runner: Runner) -> np.ndarray:
+    """x: normalized 256^3 input, icv: 256^3 bool -> 280 labels (256^3 uint16)."""
+    ls = load_label_space()
+    start = np.round(np.argwhere(icv).mean(0) - (SIZE - 1) / 2).astype(int)
+    icv_c = take_cube(icv, start, SIZE)
+    nz = np.argwhere(icv_c)
+    lo = np.maximum(nz.min(0) - 2, 0)
+    hi = np.minimum(nz.max(0) + 3, SIZE)
 
+    # the ICV grown by MASK_MM (distance transform inside the box + margin only)
+    m = int(np.ceil(MASK_MM)) + 1
+    glo, ghi = np.maximum(lo - m, 0), np.minimum(hi + m, SIZE)
+    grown = np.zeros_like(icv_c)
+    gbox = tuple(slice(int(a), int(b)) for a, b in zip(glo, ghi))
+    grown[gbox] = ndimage.distance_transform_edt(~icv_c[gbox]) <= MASK_MM
+    x_c = normalize_intensity(take_cube(x, start, SIZE) * grown)
 
-def parcellate(
-    voxel: np.ndarray,
-    model: nn.Module,
-    device: torch.device,
-    mode: str,
-    n_classes: int | None = None,
-    batch_size: int = 16,
-    use_amp: bool = False,
-    topk: int | None = TOPK,
-):
-    """2.5D inference along one plane. Returns the top-K (probabilities, class ids), or all probabilities if topk is None."""
-    plane_key = mode.lower()
-    if plane_key not in DIRECTION_VALUE:
-        raise ValueError("mode must be one of {'Axial', 'Coronal', 'Sagittal'}")
-    if n_classes is None:
-        n_classes = _num_classes(model)
-    return forward_plane(
-        voxel.astype(np.float32, copy=False),
-        model=model,
-        device=device,
-        n_classes=n_classes,
-        direction=DIRECTION_VALUE[plane_key],
-        batch_size=batch_size,
-        use_amp=use_amp,
-        binary=False,
-        topk=topk,
-    )
+    probs = runner.probabilities(x_c, {"parc": (0, 1, 2), "hemi": (1, 2)}, (lo, hi))
+    parc, hemi = probs["parc"], probs["hemi"]
+    merged = parc.argmax(0)
+    fg_class = parc[1:].argmax(0) + 1
+    side = hemi[1:].argmax(0) + 1
+    merged, fg_class, side = (t.cpu().numpy() for t in (merged, fg_class, side))
+    del probs, parc, hemi
 
-
-def _sum_topk_argmax(values: torch.Tensor, index: torch.Tensor, n_classes: int, chunk: int = 1 << 18) -> torch.Tensor:
-    """Per voxel, add the candidate probabilities by class and return the best class.
-
-    values: float16 (M, N) candidate probabilities, index: uint8 (M, N) their class ids (M = planes x K).
-    """
-    n = values.shape[1]
-    labels = torch.empty(n, dtype=torch.int64)
-    for start in range(0, n, chunk):
-        stop = min(start + chunk, n)
-        score = torch.zeros((stop - start, n_classes), dtype=torch.float32)
-        score.scatter_add_(1, index[:, start:stop].T.long(), values[:, start:stop].T.float())
-        labels[start:stop] = score.argmax(dim=1)
-    return labels
-
-
-def parcellation(
-    voxel: np.ndarray,
-    pnet: nn.Module,
-    device: torch.device,
-    mode: str = "t1",
-    batch_size: int = 16,
-    use_amp: bool = False,
-) -> np.ndarray:
-    """Perform full 3D brain parcellation across Coronal, Sagittal, and Axial planes."""
-    n_classes = _num_classes(pnet)
-    voxel = normalize(voxel, "parcellation", mode=mode)
-
-    coronal = voxel.transpose(1, 2, 0)
-    sagittal = voxel
-    axial = voxel.transpose(2, 1, 0)
-
-    # (plane volume, name, permutation from the plane's (slice, K, row, col) layout to (K, X, Y, Z))
-    planes = (
-        (coronal, "Coronal", (1, 3, 0, 2)),
-        (sagittal, "Sagittal", (1, 0, 2, 3)),
-        (axial, "Axial", (1, 3, 2, 0)),
-    )
-    values, index = [], []
-    for plane, name, to_xyz in planes:
-        top_values, top_index = parcellate(
-            plane, pnet, device, name, n_classes=n_classes, batch_size=batch_size, use_amp=use_amp
-        )
-        values.append(top_values.permute(*to_xyz).reshape(TOPK, -1))
-        index.append(top_index.permute(*to_xyz).reshape(TOPK, -1))
-        del top_values, top_index
-        if device.type == "cuda":
-            torch.cuda.empty_cache()
-
-    labels = _sum_topk_argmax(torch.cat(values), torch.cat(index), n_classes)
-    return labels.reshape(voxel.shape).numpy()
+    inside = icv_c[lo[0] : hi[0], lo[1] : hi[1], lo[2] : hi[2]]
+    merged = np.where(merged > 0, merged, fg_class)  # the ICV outline is the stripping model's
+    labels_c = np.zeros((SIZE,) * 3, np.uint16)
+    labels_c[lo[0] : hi[0], lo[1] : hi[1], lo[2] : hi[2]] = np.where(inside, ls.compose(merged, side), 0)
+    return split_sulci(put_cube(labels_c, start))
