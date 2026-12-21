@@ -2,8 +2,6 @@
 
 ![Explain](../../media/readme/Explain.png)
 
-![Explain](../../media/readme/Application.png)
-
 # OpenMAP-T1
 ![Figure3](../../media/readme/Representative.png)
 
@@ -11,7 +9,6 @@
 
 [![PubMed](https://img.shields.io/badge/PubMed-39523990-326599.svg)](https://pubmed.ncbi.nlm.nih.gov/39523990/)
 [![Human Brain Mapping](https://img.shields.io/badge/Published-Human%20Brain%20Mapping-%2300629B)](https://onlinelibrary.wiley.com/doi/full/10.1002/hbm.70063)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1fmfkxxZjChExnl5cHITYkNYgTu3MZ7Ql#scrollTo=xwZxyL5ewVNF)
 ![Python 3.12+](https://img.shields.io/badge/Python-3.12+-brightgreen.svg)
 [![HuggingFace Application](https://img.shields.io/badge/HuggingFace-Application-orange.svg)](https://huggingface.co/spaces/OishiLab/OpenMAP-T1)
 ![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1-blue.svg)
@@ -19,6 +16,15 @@
 [![Output examples](https://img.shields.io/badge/Output-examples-8A2BE2.svg)](outputs.md)
 
 [![GitHub — 50 stars — 感谢](https://img.shields.io/badge/GitHub-50%20Stars%20%E2%80%94%20%E6%84%9F%E8%B0%A2!-D5312A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OishiLab/OpenMAP-T1)
+
+## OpenMAP-T1 V4 的主要改进
+
+- **新增皮质厚度测量** — 使用 `--thickness` 可生成皮质厚度图，并以 CSV 格式导出各皮质区域的平均厚度，单位均为毫米。
+- **跨数据集的鲁棒性更强** — V4 可处理更多类型的 T1 加权 MRI 数据，包括已用其他模型去除颅骨等非脑组织的图像。
+- **皮质边界更清晰** — V4 能更清晰地勾勒出皮质灰质与其下方白质之间的分界线。
+- **全脑分区速度更快** — 在默认设置下，单例总耗时（含启动和模型加载）在 RTX 3090 上约为 32 秒，在 Apple M3（MPS）上约为 51 秒。皮质厚度测量需额外时间。
+
+## 原始论文
 
 **OpenMAP-T1：一种快速深度学习全脑分区方法，可覆盖 280 个解剖区域**<br>
 **作者**: [Kei Nishimaki](https://scholar.google.com/citations?user=iJPjUEkAAAAJ&hl=ja), [Kengo Onda](https://scholar.google.com/citations?user=GEXxaywAAAAJ&hl=en), [Kumpei Ikuta](https://scholar.google.com/citations?user=Q9h-OP8AAAAJ&hl=ja), [Jill Chotiyanonta](https://www.researchgate.net/profile/Jill-Chotiyanonta), [Yuto Uchida](https://scholar.google.com/citations?user=rKPaAF4AAAAJ&hl=ja), [Susumu Mori](https://scholar.google.com/citations?user=eiGSZdMAAAAJ&hl=en), [Hitoshi Iyatomi](https://scholar.google.com/citations?user=ghyQxvIAAAAJ&hl=ja), [Kenichi Oishi](https://www.hopkinsmedicine.org/profiles/details/kenichi-oishi)<br>
@@ -34,6 +40,10 @@ The Richman Family Precision Medicine Center of Excellence in Alzheimer's Diseas
 输出示例: **[OpenMAP-T1 的输出及图示说明](outputs.md)**（各层级分区、去颅骨、皮质厚度、质控图像）<br>
 已发表于 **Human Brain Mapping**<br>
 
+![OpenMAP-T1 在矢状面、冠状面和轴状面上的处理结果](../../media/outputs/pipeline.png)
+
+*从左到右依次为 N4 校正后的 MRI、裁剪框（黄色）、颅内掩膜（蓝色）、280 个脑区的分区结果和可选的皮质厚度图（`--thickness`）。*
+
 ## 🧠 OpenMAP 系列
 OpenMAP 是将全脑划分为 280 个解剖区域的深度学习模型系列。
 
@@ -46,9 +56,7 @@ OpenMAP 是将全脑划分为 280 个解剖区域的深度学习模型系列。
 - 其他固定版本：nibabel 5.4.2、numpy 2.3.5、pandas 3.0.6、scipy 1.15.3、SimpleITK 2.5.6、tqdm 4.70.1；`--thickness` 使用 antspyx 0.6.3（scipy 与 numpy 固定为 ANTsPy 支持的最新版本）
 
 # 📦 安装
-**OpenMAP-T1 基于 JHU-atlas，可在约 50 秒/例（GPU）内输出全脑 280 区分区结果。**
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1fmfkxxZjChExnl5cHITYkNYgTu3MZ7Ql#scrollTo=xwZxyL5ewVNF)
+**OpenMAP-T1 基于 JHU-atlas，可输出全脑 280 区分区结果。**
 
 ## 使用 uv 安装（推荐）
 
@@ -233,7 +241,10 @@ Windows 用户若出现错误，请将 `python3` 改为 `python`。
 | 环境 | 设备 | 单例处理 | 单例总计（含启动与模型加载） |
 |---|---|---|---|
 | NVIDIA GeForce RTX 3090（1 块），启用 AMP | CUDA | 约 17～20 秒 | 约 32 秒 |
+| Apple M3（16 GB 统一内存） | MPS | 约 48 秒 | 约 51 秒 |
 | 仅 CPU（24 核） | CPU | 约 196 秒（3 分 16 秒） | 约 210 秒（3 分 30 秒） |
+
+MPS 数据来自 V4 对单个病例的一次实测。含 N4 校正的处理耗时为 47.8 秒，从启动到完成模型加载、处理和所有文件写入共耗时 51.2 秒。
 
 每次运行的第一例可能因预热而较慢。在 Apple Silicon 上，同时运行占用大量内存的其他应用会明显拖慢处理速度。
 

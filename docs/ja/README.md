@@ -2,8 +2,6 @@
 
 ![Explain](../../media/readme/Explain.png)
 
-![Explain](../../media/readme/Application.png)
-
 # OpenMAP-T1
 ![Figure3](../../media/readme/Representative.png)
 
@@ -11,7 +9,6 @@
 
 [![PubMed](https://img.shields.io/badge/PubMed-39523990-326599.svg)](https://pubmed.ncbi.nlm.nih.gov/39523990/)
 [![Human Brain Mapping](https://img.shields.io/badge/Published-Human%20Brain%20Mapping-%2300629B)](https://onlinelibrary.wiley.com/doi/full/10.1002/hbm.70063)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1fmfkxxZjChExnl5cHITYkNYgTu3MZ7Ql#scrollTo=xwZxyL5ewVNF)
 ![Python 3.12+](https://img.shields.io/badge/Python-3.12+-brightgreen.svg)
 [![HuggingFace Application](https://img.shields.io/badge/HuggingFace-Application-orange.svg)](https://huggingface.co/spaces/OishiLab/OpenMAP-T1)
 ![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1-blue.svg)
@@ -19,6 +16,15 @@
 [![Output examples](https://img.shields.io/badge/Output-examples-8A2BE2.svg)](outputs.md)
 
 [![GitHub — 50 stars — 感謝](https://img.shields.io/badge/GitHub-50%E2%98%85%20%E6%84%9F%E8%AC%9D!-D5312A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OishiLab/OpenMAP-T1)
+
+## OpenMAP-T1 V4 の主な改善点
+
+- **皮質厚の計測に対応** — `--thickness` を指定すると、皮質厚マップと、皮質領域ごとの平均皮質厚をまとめた CSV を出力できます。単位はどちらも mm です。
+- **多様なデータセットに対する頑健性が向上** — より幅広い T1 強調 MRI 画像を安定して処理できるようになりました。別のモデルで頭蓋骨などの脳以外の組織を除去した画像にも対応しています。
+- **皮質と白質の境界がより明瞭に** — 大脳皮質の灰白質とその直下の白質を、より明確に分けられるようになりました。
+- **全脳の領域分割を高速化** — 標準設定での1症例の総処理時間は、起動とモデルの読み込みを含めて RTX 3090 で約32秒、Apple M3（MPS）で約51秒です。皮質厚の計測には別途時間がかかります。
+
+## 原著論文
 
 **OpenMAP-T1: 全脳をカバーする280の解剖学的領域を分割するための高速深層学習アプローチ**<br>
 **著者**: [Kei Nishimaki](https://scholar.google.com/citations?user=iJPjUEkAAAAJ&hl=ja), [Kengo Onda](https://scholar.google.com/citations?user=GEXxaywAAAAJ&hl=en), [Kumpei Ikuta](https://scholar.google.com/citations?user=Q9h-OP8AAAAJ&hl=ja), [Jill Chotiyanonta](https://www.researchgate.net/profile/Jill-Chotiyanonta), [Yuto Uchida](https://scholar.google.com/citations?user=rKPaAF4AAAAJ&hl=ja), [Susumu Mori](https://scholar.google.com/citations?user=eiGSZdMAAAAJ&hl=en), [Hitoshi Iyatomi](https://scholar.google.com/citations?user=ghyQxvIAAAAJ&hl=ja), [Kenichi Oishi](https://www.hopkinsmedicine.org/profiles/details/kenichi-oishi)<br>
@@ -34,6 +40,10 @@ The Richman Family Precision Medicine Center of Excellence in Alzheimer's Diseas
 出力例: **[OpenMAP-T1 の出力と図による説明](outputs.md)**(全レベルのパーセレーション、skull stripping、皮質厚、確認用画像)<br>
 **Human Brain Mapping** に掲載済み<br>
 
+![矢状断・冠状断・水平断で見る OpenMAP-T1 の処理結果](../../media/outputs/pipeline.png)
+
+*左から順に、N4 補正後の MRI、切り出し範囲（黄）、頭蓋内マスク（青）、280 領域の分割結果、オプションの皮質厚（`--thickness`）を示します。*
+
 ## 🧠 OpenMAPシリーズ
 OpenMAPは、全脳を280の解剖学的領域に分割する深層学習モデルのシリーズです。
 
@@ -46,9 +56,7 @@ OpenMAPは、全脳を280の解剖学的領域に分割する深層学習モデ�
 - その他の固定バージョン: nibabel 5.4.2, numpy 2.3.5, pandas 3.0.6, scipy 1.15.3, SimpleITK 2.5.6, tqdm 4.70.1。`--thickness` 用に antspyx 0.6.3(scipy と numpy は ANTsPy が対応する最新版に合わせています)
 
 # 📦 インストール
-**OpenMAP-T1は、JHUアトラスに基づいて全脳を280の解剖学的領域に50秒/症例で分割します。**
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1fmfkxxZjChExnl5cHITYkNYgTu3MZ7Ql#scrollTo=xwZxyL5ewVNF)
+**OpenMAP-T1は、JHUアトラスに基づいて全脳を280の解剖学的領域に分割します。**
 
 ## uvを使用したインストール（推奨）
 
@@ -234,7 +242,10 @@ Windowsユーザーでエラーが発生する場合は、`python3` を `python`
 | 環境 | デバイス | 1症例の処理 | 1症例の合計（起動とモデル読み込みを含む） |
 |---|---|---|---|
 | NVIDIA GeForce RTX 3090（1枚）、AMP有効 | CUDA | 約17〜20秒 | 約32秒 |
+| Apple M3（ユニファイドメモリ 16 GB） | MPS | 約48秒 | 約51秒 |
 | CPUのみ（24コア） | CPU | 約196秒（3分16秒） | 約210秒（3分30秒） |
+
+MPS の数値は V4 で1症例を1回処理した実測値です。N4 補正を含む処理に47.8秒、起動からモデルの読み込みと全ファイルの保存完了までに計51.2秒かかりました。
 
 1回の実行の最初の症例は、ウォームアップのため遅くなることがあります。Apple Siliconでは、メモリを多く使う他のアプリを同時に動かすと、処理時間が大きく伸びることがあります。
 

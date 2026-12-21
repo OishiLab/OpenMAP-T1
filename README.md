@@ -2,8 +2,6 @@
 
 ![Explain](media/readme/Explain.png)
 
-![Explain](media/readme/Application.png)
-
 # OpenMAP-T1
 ![Figure3](media/readme/Representative.png)
 
@@ -11,7 +9,6 @@
 
 [![PubMed](https://img.shields.io/badge/PubMed-39523990-326599.svg)](https://pubmed.ncbi.nlm.nih.gov/39523990/)
 [![Human Brain Mapping](https://img.shields.io/badge/Published-Human%20Brain%20Mapping-%2300629B)](https://onlinelibrary.wiley.com/doi/full/10.1002/hbm.70063)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1fmfkxxZjChExnl5cHITYkNYgTu3MZ7Ql#scrollTo=xwZxyL5ewVNF)
 ![Python 3.12+](https://img.shields.io/badge/Python-3.12+-brightgreen.svg)
 [![HuggingFace Application](https://img.shields.io/badge/HuggingFace-Application-orange.svg)](https://huggingface.co/spaces/OishiLab/OpenMAP-T1)
 ![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1-blue.svg)
@@ -19,6 +16,15 @@
 [![Output examples](https://img.shields.io/badge/Output-examples-8A2BE2.svg)](docs/en/outputs.md)
 
 [![Thank you — 50 GitHub stars](https://img.shields.io/badge/thank%20you!-50%20GitHub%20stars-D5312A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OishiLab/OpenMAP-T1)
+
+## What's new in OpenMAP-T1 V4
+
+- **Cortical thickness measurements.** Use `--thickness` to generate a thickness map and export mean thickness by cortical region to CSV, both in millimeters.
+- **More robust segmentation across datasets.** V4 handles a wider range of T1-weighted MRI datasets, including scans already skull-stripped by another model.
+- **Clearer cortical boundaries.** V4 better delineates the boundary between cortical gray matter and the underlying white matter.
+- **Faster whole-brain parcellation.** With default settings, processing one scan took about 32 seconds on an RTX 3090 and 51 seconds on an Apple M3 (MPS), including startup and model loading. Measuring cortical thickness takes additional time.
+
+## Original publication
 
 **OpenMAP-T1: A Rapid Deep-Learning Approach to Parcellate 280 Anatomical Regions to Cover the Whole Brain**<br>
 **Author**: [Kei Nishimaki](https://scholar.google.com/citations?user=iJPjUEkAAAAJ&hl=ja), [Kengo Onda](https://scholar.google.com/citations?user=GEXxaywAAAAJ&hl=en), [Kumpei Ikuta](https://scholar.google.com/citations?user=Q9h-OP8AAAAJ&hl=ja), [Jill Chotiyanonta](https://www.researchgate.net/profile/Jill-Chotiyanonta), [Yuto Uchida](https://scholar.google.com/citations?user=rKPaAF4AAAAJ&hl=ja), [Susumu Mori](https://scholar.google.com/citations?user=eiGSZdMAAAAJ&hl=en), [Hitoshi Iyatomi](https://scholar.google.com/citations?user=ghyQxvIAAAAJ&hl=ja), [Kenichi Oishi](https://www.hopkinsmedicine.org/profiles/details/kenichi-oishi)<br>
@@ -34,6 +40,10 @@ Cloud Application: https://huggingface.co/spaces/OishiLab/OpenMAP-T1<br>
 Output examples: **[what OpenMAP-T1 produces, with figures](docs/en/outputs.md)** (parcellation at every level, skull stripping, cortical thickness, QC images)<br>
 Published in **Human Brain Mapping**<br>
 
+![OpenMAP-T1 pipeline in sagittal, coronal and axial views](media/outputs/pipeline.png)
+
+*From left to right, the columns show the N4-corrected MRI, cropping box (yellow), intracranial mask (blue), 280-region parcellation and optional cortical thickness (`--thickness`).*
+
 ## 🧠 OpenMAP series
 OpenMAP is a family of deep-learning models that parcellate the whole brain into 280 anatomical regions.
 
@@ -46,9 +56,7 @@ OpenMAP is a family of deep-learning models that parcellate the whole brain into
 - Other pinned libraries: nibabel 5.4.2, numpy 2.3.5, pandas 3.0.6, scipy 1.15.3, SimpleITK 2.5.6, tqdm 4.70.1; antspyx 0.6.3 for `--thickness` (scipy and numpy are pinned to the newest versions ANTsPy supports)
 
 # 📦 Installation
-**OpenMAP-T1 parcellates the whole brain into 280 anatomical regions based on JHU-atlas in 50 (sec/case).**
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1fmfkxxZjChExnl5cHITYkNYgTu3MZ7Ql#scrollTo=xwZxyL5ewVNF)
+**OpenMAP-T1 parcellates the whole brain into 280 anatomical regions using the JHU atlas.**
 
 ## Installation with uv (Recommended)
 
@@ -234,7 +242,10 @@ Measured with default options (`--output-space native`). Times vary with image s
 | Environment | Device | Per-case processing | Total for one case (incl. startup and model loading) |
 |---|---|---|---|
 | NVIDIA GeForce RTX 3090 (1 GPU), AMP enabled | CUDA | about 17-20 s | about 32 s |
+| Apple M3 (16 GB unified memory) | MPS | about 48 s | about 51 s |
 | CPU only (24 cores) | CPU | about 196 s (3 min 16 s) | about 210 s (3 min 30 s) |
+
+The MPS figures come from one V4 run on a single scan. Processing took 47.8 s including N4 correction. The full command took 51.2 s including startup, model loading and all file writes.
 
 The first case of a run can be slower because of warm-up. On Apple Silicon, running other memory-heavy applications at the same time can slow processing noticeably.
 

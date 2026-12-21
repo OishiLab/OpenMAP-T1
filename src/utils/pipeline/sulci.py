@@ -16,6 +16,7 @@ from __future__ import annotations
 import numpy as np
 from scipy import ndimage
 
+from utils.pipeline.infer import mask_bounds, mask_centroid
 from utils.pipeline.labels import SIDE_LEFT, SIDE_RIGHT, load_label_space
 
 WEDGE_DEG = 30.0
@@ -47,8 +48,8 @@ def split_sulci(labels: np.ndarray) -> np.ndarray:
     sulcal = ls.inter_of[labels] > 0
     if not sulcal.any():
         return labels
-    brain_idx = np.argwhere(labels > 0)
-    lo, hi = brain_idx.min(0), brain_idx.max(0) + 1
+    brain_mask = labels > 0
+    lo, hi = mask_bounds(brain_mask)
     box = tuple(slice(max(int(a) - 1, 0), int(b) + 1) for a, b in zip(lo, hi))
     frame = midline_rotation(labels, box)
     if frame is None:
@@ -58,7 +59,7 @@ def split_sulci(labels: np.ndarray) -> np.ndarray:
     # position in the rotated frame: the original resampled with p = rot (o - c) + c, so o = rot^T (p - c) + c
     o = (pts - centre) @ rot + centre
     # the brain centroid as the original computed it (rot, not rot^T): kept for identical results
-    brain = rot @ (brain_idx.mean(axis=0) - centre) + centre
+    brain = rot @ (mask_centroid(brain_mask) - centre) + centre
     dx, dz = o[:, 0] - brain[0], o[:, 2] - brain[2]
     radius = np.hypot(dx, dz)
     angle = np.degrees(np.arctan2(dx, dz))

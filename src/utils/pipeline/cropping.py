@@ -11,7 +11,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from utils.pipeline.infer import CENTER, Runner, clean_mask
+from utils.pipeline.infer import CENTER, Runner, clean_mask, mask_centroid
 
 SPACING = 2  # the cropping model works at 2 mm
 
@@ -24,6 +24,6 @@ def cropping(x: np.ndarray, runner: Runner) -> tuple[np.ndarray, np.ndarray]:
     mask = clean_mask((prob > 0.5).cpu().numpy())
     if not mask.any():  # should never happen; go on with the whole grid
         return np.full(3, CENTER), np.ones(x.shape, bool)
-    centre = np.argwhere(mask).mean(0) * f + (f - 1) / 2  # 2 mm voxel j covers 1 mm voxels fj .. fj+f-1
+    centre = mask_centroid(mask) * f + (f - 1) / 2  # 2 mm voxel j covers 1 mm voxels fj .. fj+f-1
     box = mask.repeat(f, 0).repeat(f, 1).repeat(f, 2)
     return centre, box

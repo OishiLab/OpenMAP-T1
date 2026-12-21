@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 
 from utils.output.make_csv import level_groups
+from utils.pipeline.infer import mask_bounds
 from utils.pipeline.labels import N_LABELS, load_label_space
 
 CSF, GM, WM = 1, 2, 3
@@ -55,9 +56,9 @@ def cortical_thickness(labels: np.ndarray, iterations: int = 45) -> np.ndarray:
     out = np.zeros(labels.shape, np.float32)
     if not (seg == GM).any() or not (seg == WM).any():
         return out
-    idx = np.argwhere(seg > 0)
-    lo = np.maximum(idx.min(0) - MARGIN, 0)
-    hi = np.minimum(idx.max(0) + MARGIN + 1, labels.shape)
+    lo, hi = mask_bounds(seg > 0)
+    lo = np.maximum(lo - MARGIN, 0)
+    hi = np.minimum(hi + MARGIN, labels.shape)
     box = tuple(slice(int(a), int(b)) for a, b in zip(lo, hi))
     s = seg[box]
     s_img = ants.from_numpy(s.astype(np.float32))

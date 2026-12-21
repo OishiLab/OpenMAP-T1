@@ -29,9 +29,10 @@ class Runner:
         self.amp = amp and device.type == "cuda"
         self.k = model.n_slices
 
-    def _forward(self, x: torch.Tensor) -> dict[str, torch.Tensor]:
+    def _forward(self, slices: torch.Tensor, plane: int, heads: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]:
+        x = add_plane_channel(slices, PLANES[plane]).contiguous(memory_format=torch.channels_last)
         with torch.autocast("cuda", enabled=self.amp):
-            return {h: o.float().softmax(1) for h, o in self.model(x).items()}
+            return {h: o.float().softmax(1) for h, o in self.model(x).items() if h in heads}
 
     @torch.inference_mode()
     def probabilities(
@@ -55,6 +56,7 @@ class Runner:
             for h, c in self.model.heads.items()
             if h in head_planes
         }
+        offsets = torch.arange(self.k, device=self.device)
         for plane in sorted({p for ps in head_planes.values() for p in ps}):
             a, b = [ax for ax in range(3) if ax != plane]
             crop = (slice(None), slice(None), slice(int(lo[a]), int(hi[a])), slice(int(lo[b]), int(hi[b])))
@@ -67,16 +69,21 @@ class Runner:
             blank = indices[~window_nonzero[indices]]
             for s in range(0, len(todo), self.batch_size):
                 idx = todo[s : s + self.batch_size]
-                x = vp[idx[:, None] + torch.arange(self.k, device=self.device)]  # (B, k, H, W)
-                out = self._forward(add_plane_channel(x, PLANES[plane]).contiguous(memory_format=torch.channels_last))
+                x = vp[idx[:, None] + offsets]  # (B, k, H, W)
+                out = self._forward(x, plane, views)
                 for h, view in views.items():
                     view.index_add_(1, idx - int(lo[plane]), out[h][crop].movedim(0, 1).to(view.dtype))
+                del out
             if len(blank):
                 zero = torch.zeros((1, self.k, *vp.shape[1:]), device=self.device)
-                out = self._forward(add_plane_channel(zero, PLANES[plane]).contiguous(memory_format=torch.channels_last))
+                out = self._forward(zero, plane, views)
                 for h, view in views.items():
                     view[:, blank - int(lo[plane])] += out[h][crop][0].to(view.dtype)[:, None]
-        return {h: t / len(head_planes[h]) for h, t in acc.items()}
+                del out
+        # The accumulators are private to this call. Avoid a second full probability volume.
+        for h, t in acc.items():
+            t.div_(len(head_planes[h]))
+        return acc
 
 
 # ---------------------------------------------------------------------------------------------
@@ -92,12 +99,26 @@ def largest_component(mask: np.ndarray) -> np.ndarray:
     return lab == sizes.argmax()
 
 
+def mask_centroid(mask: np.ndarray) -> np.ndarray:
+    """Centroid of a nonempty 3D mask without materializing all foreground coordinates."""
+    counts = [mask.sum(axis=axes, dtype=np.int64) for axes in ((1, 2), (0, 2), (0, 1))]
+    moments = [np.arange(len(c), dtype=np.int64) @ c for c in counts]
+    return np.asarray(moments) / counts[0].sum()
+
+
+def mask_bounds(mask: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Lower and exclusive upper bounds of a nonempty 3D mask."""
+    axes = ((1, 2), (0, 2), (0, 1))
+    occupied = [np.flatnonzero(mask.any(axis=pair)) for pair in axes]
+    return np.array([i[0] for i in occupied]), np.array([i[-1] + 1 for i in occupied])
+
+
 def clean_mask(mask: np.ndarray) -> np.ndarray:
     """Largest connected component with its holes filled (computed in the bounding box + 1 voxel)."""
     if not mask.any():
         return mask
-    idx = np.argwhere(mask)
-    box = tuple(slice(max(int(a) - 1, 0), int(b) + 2) for a, b in zip(idx.min(0), idx.max(0)))
+    lo, hi = mask_bounds(mask)
+    box = tuple(slice(max(int(a) - 1, 0), int(b) + 1) for a, b in zip(lo, hi))
     out = np.zeros_like(mask)
     out[box] = ndimage.binary_fill_holes(largest_component(mask[box]))
     return out
