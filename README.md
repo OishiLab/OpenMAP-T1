@@ -20,6 +20,7 @@
 ## What's new in OpenMAP-T1 V4
 
 - **Cortical thickness measurements.** Use `--thickness` to generate a thickness map and export mean thickness by cortical region to CSV, both in millimeters.
+- **CSF segmentation.** V4 segments cerebrospinal fluid (CSF) in the cortical sulci, Sylvian fissures and subarachnoid cisterns.
 - **More robust segmentation across datasets.** V4 handles a wider range of T1-weighted MRI datasets, including scans already skull-stripped by another model.
 - **Clearer cortical boundaries.** V4 better delineates the boundary between cortical gray matter and the underlying white matter.
 - **Faster whole-brain parcellation.** With default settings, processing one scan took about 32 seconds on an RTX 3090 and 51 seconds on an Apple M3 (MPS), including startup and model loading. Measuring cortical thickness takes additional time.
