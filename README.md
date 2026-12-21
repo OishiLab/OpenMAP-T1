@@ -36,6 +36,7 @@ Published in **Human Brain Mapping**<br>
 OpenMAP is a family of deep-learning models that parcellate the whole brain into 280 anatomical regions.
 
 - **OpenMAP-T1** and **OpenMAP-T1c** are both included in this repository and take a T1-weighted MRI. OpenMAP-T1 is aimed at detailed parcellation of the brain parenchyma, especially white matter. OpenMAP-T1c is trained on labels registered from T2-weighted MRI and pays more attention to CSF around the cortical sulci, Sylvian fissures, and subarachnoid cisterns.
+- **OpenMAP-T1c is currently under peer review. Until the review is complete, it is not a stable release, and its weights and results may change.**
 - For finer CSF segmentation from a T2-weighted MRI, use **[OpenMAP-T2](https://github.com/OishiLab/OpenMAP-T2)**.
 
 ## 📋 Requirements

@@ -36,6 +36,7 @@ The Richman Family Precision Medicine Center of Excellence in Alzheimer's Diseas
 OpenMAP 是将全脑划分为 280 个解剖区域的深度学习模型系列。
 
 - **OpenMAP-T1** 与 **OpenMAP-T1c** 都包含在本仓库中，输入均为 T1 加权 MRI。OpenMAP-T1 侧重于脑实质（尤其是白质）的精细分区。OpenMAP-T1c 使用从 T2 加权 MRI 配准得到的标签进行训练，更加关注脑沟、外侧裂和蛛网膜下腔脑池等 CSF 周边区域。
+- **OpenMAP-T1c 目前正在同行评审中。评审完成之前不是稳定版本，其权重和结果可能会发生变化。**
 - 若需根据 T2 加权 MRI 对 CSF 进行更精细的分割，请使用 **[OpenMAP-T2](https://github.com/OishiLab/OpenMAP-T2)**。
 
 ## 📋 运行环境
