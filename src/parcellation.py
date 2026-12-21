@@ -21,6 +21,7 @@ from utils.output.output_space import OUTPUT_SPACE_CHOICES, save_label_volume
 from utils.output.processing_log import ProcessingLog, capture_console_output
 from utils.pipeline.cropping import cropping
 from utils.pipeline.hemisphere import hemisphere
+from utils.pipeline.parc_hemi import parcellation_hemisphere
 from utils.pipeline.parcellate import parcellation
 from utils.pipeline.postprocessing import postprocessing
 from utils.pipeline.preprocessing import preprocessing
@@ -261,25 +262,31 @@ def main():
                     )
                     continue
 
-                # Parcellation into anatomical labels.
-                parcellated = parcellation(
-                    stripped,
-                    pnet,
-                    device,
-                    mode=opt.mode,
-                    batch_size=opt.batch_size,
-                    use_amp=use_amp,
-                )
+                if hnet is None:
+                    # Single two-head network (PHNet): parcellation and hemisphere in one pass.
+                    parcellated, separated = parcellation_hemisphere(
+                        stripped, pnet, device, mode=opt.mode, batch_size=opt.batch_size, use_amp=use_amp
+                    )
+                else:
+                    # Parcellation into anatomical labels.
+                    parcellated = parcellation(
+                        stripped,
+                        pnet,
+                        device,
+                        mode=opt.mode,
+                        batch_size=opt.batch_size,
+                        use_amp=use_amp,
+                    )
 
-                # Hemisphere mask/labels to distinguish left/right brain.
-                separated = hemisphere(
-                    stripped,
-                    hnet,
-                    device,
-                    mode=opt.mode,
-                    batch_size=opt.batch_size,
-                    use_amp=use_amp,
-                )
+                    # Hemisphere mask/labels to distinguish left/right brain.
+                    separated = hemisphere(
+                        stripped,
+                        hnet,
+                        device,
+                        mode=opt.mode,
+                        batch_size=opt.batch_size,
+                        use_amp=use_amp,
+                    )
 
                 # Post-processing to fuse parcellation with hemisphere info and to restore shifts.
                 output = postprocessing(parcellated, separated, shift, device, mode=opt.mode)

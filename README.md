@@ -193,7 +193,7 @@ python3 src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOLDER -m MODEL_FOLDER --o
 * **-i INPUT_FOLDER**: Specifies the folder containing the input brain MRI images (or a single `.nii` / `.nii.gz` file).
 * **-o OUTPUT_FOLDER**: Defines the folder where the results will be saved. This folder will be created automatically if it does not exist.
 * **-m MODEL_FOLDER**: Indicates the folder containing the pretrained models for processing (e.g., `model/V3` for OpenMAP-T1 or `model/OpenMAP-T1c` for OpenMAP-T1c).
-* **--mode {auto, t1, t1c}**: Pipeline variant to run. Default is `auto`, which automatically detects `t1` (142-class `PNet`) or `t1c` (139-class `PNet` with sulcal CSF internal/external subdivision) from the weights in `-m`.
+* **--mode {auto, t1, t1c}**: Pipeline variant to run. Default is `auto`, which automatically detects `t1` (142-class `PNet`) or `t1c` (139-class `PNet` with sulcal CSF internal/external subdivision) from the weights in `-m`. An OpenMAP-T1c folder with `CNet/CNet.pth`, `SSNet/SSNet.pth`, and a single two-head `PHNet/PHNet.pth` (139 parcellation + 3 hemisphere outputs) is detected as `t1c` as well; it replaces `PNet` and `HNet`.
 * **--output-ext {.nii.gz, .nii}**: Output extension for generated NIfTI files. Default is `.nii.gz`.
 * **--output-space {native, conform, both}**: Voxel grid for saved NIfTI outputs in `cropped/`, `stripped/`, and `parcellated/`. Default is `native`.
    * `native`: Resample to the N4-corrected canonical input grid (default; same filenames as in earlier releases).

@@ -96,7 +96,7 @@ def load_model(opt, device: torch.device):
     stores the resolved mode on `opt.mode`.
 
     Returns:
-        tuple: (cnet, ssnet, pnet, hnet)
+        tuple: (cnet, ssnet, pnet, hnet); for an OpenMAP-T1c PHNet folder, (cnet, ssnet, phnet, None)
     """
     model_dir = Path(os.path.abspath(opt.m))
     if not model_dir.is_dir():
@@ -104,6 +104,25 @@ def load_model(opt, device: torch.device):
 
     cnet_path = _resolve_weight(model_dir, "cropping", "CNet", "CNet.pth")
     ssnet_path = _resolve_weight(model_dir, "stripping", "SSNet", "SSNet.pth")
+
+    # OpenMAP-T1c with a single two-head network: MODEL_FOLDER/{CNet,SSNet,PHNet}/*.pth
+    # (or a training folder with parc_hemi/models/). PHNet outputs 139 parcellation + 3 hemisphere classes.
+    phnet_dir = model_dir / "PHNet" / "PHNet.pth"
+    if phnet_dir.is_file() or (model_dir / "parc_hemi" / "models").is_dir():
+        phnet_path = _resolve_weight(model_dir, "parc_hemi", "PHNet", "PHNet.pth")
+        requested_mode = getattr(opt, "mode", "auto") or "auto"
+        if requested_mode == "t1":
+            raise ValueError(f"Requested --mode t1, but {model_dir} holds an OpenMAP-T1c PHNet.")
+        opt.mode = "t1c"
+        cnet = _build_and_load(cnet_path, _read_state_dict(cnet_path, device), 3, 1, device)
+        ssnet = _build_and_load(ssnet_path, _read_state_dict(ssnet_path, device), 3, 1, device)
+        phnet = _build_and_load(phnet_path, _read_state_dict(phnet_path, device), 4, 142, device)
+        print("Pipeline mode: OpenMAP-T1c (t1c, PHNet)")
+        print(f"  CNet : {cnet_path}")
+        print(f"  SSNet: {ssnet_path}")
+        print(f"  PHNet: {phnet_path}")
+        return cnet, ssnet, phnet, None
+
     pnet_path = _resolve_weight(model_dir, "parcellation", "PNet", "PNet.pth")
     hnet_path = _resolve_weight(model_dir, "hemisphere", "HNet", "HNet.pth")
 

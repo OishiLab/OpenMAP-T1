@@ -37,12 +37,16 @@ def forward_plane(
     use_amp: bool = False,
     binary: bool = False,
     topk: int | None = None,
+    heads: tuple[int, int] | None = None,
 ):
     """Run a 2.5D network along axis 0. `volume` is (depth, height, width).
 
     Returns, per slice:
       - binary:      sigmoid probability, float32 tensor (depth, height, width)
       - topk=None:   softmax probabilities, float32 tensor (depth, n_classes, height, width)
+      - heads=(n_a, n_b) with topk=K: for a two-head network, the topk output of the first head's softmax
+                     (the first n_a channels) plus the second head's softmax probabilities, as a tuple
+                     (float16, uint8, float32 (depth, n_b, height, width))
       - topk=K:      the K largest softmax probabilities and their class ids, as a tuple
                      (float16 tensor, uint8 tensor), each (depth, K, height, width). Selecting them on the
                      device avoids moving every class probability to the host.
@@ -54,6 +58,12 @@ def forward_plane(
     depth, height, width = volume.shape
     if binary:
         out = torch.empty((depth, height, width), dtype=torch.float32)
+    elif heads is not None:
+        out = (
+            torch.empty((depth, topk, height, width), dtype=torch.float16),
+            torch.empty((depth, topk, height, width), dtype=torch.uint8),
+            torch.empty((depth, heads[1], height, width), dtype=torch.float32),
+        )
     elif topk is not None:
         out = (
             torch.empty((depth, topk, height, width), dtype=torch.float16),
@@ -65,6 +75,10 @@ def forward_plane(
     def reduce(logits: torch.Tensor):
         if binary:
             return torch.sigmoid(logits)[:, 0].float()
+        if heads is not None:
+            probs_a = torch.softmax(logits[:, : heads[0]].float(), dim=1)
+            values, index = probs_a.topk(topk, dim=1)
+            return values.to(torch.float16), index.to(torch.uint8), torch.softmax(logits[:, heads[0] :].float(), dim=1)
         probs = torch.softmax(logits.float(), dim=1)
         if topk is None:
             return probs
@@ -72,7 +86,10 @@ def forward_plane(
         return values.to(torch.float16), index.to(torch.uint8)
 
     def store(where, result):
-        if topk is not None and not binary:
+        if heads is not None:
+            for k, r in enumerate(result):
+                out[k][where] = r.cpu()
+        elif topk is not None and not binary:
             out[0][where] = result[0].cpu()
             out[1][where] = result[1].cpu()
         else:
