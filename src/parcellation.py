@@ -186,7 +186,8 @@ def main():
             device = torch.device("cpu")
         use_amp = (not opt.no_amp) and device.type == "cuda"
         if device.type == "cuda":
-            torch.backends.cudnn.benchmark = True
+            # Benchmarking takes several seconds on the first case and saves almost nothing on the next ones.
+            torch.backends.cudnn.benchmark = False
         print(f"Using device: {device} (amp={use_amp})")
 
         try:

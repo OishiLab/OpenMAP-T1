@@ -42,6 +42,13 @@ def make_image(array: np.ndarray, affine: np.ndarray) -> nib.Nifti1Image:
     return img
 
 
+def write_image(img: nib.Nifti1Image, path: str) -> None:
+    """nib.save with the voxels in Fortran order in memory, the order of a NIfTI file. nibabel writes
+    slice by slice, and gathering every slice from a C-ordered array takes far longer than compressing it.
+    The file is the same."""
+    nib.save(nib.Nifti1Image(np.asfortranarray(img.dataobj), img.affine, img.header), path)
+
+
 class Saver:
     """Writes NIfTI files in background threads (gzip releases the GIL). `wait()` re-raises errors."""
 
@@ -51,7 +58,7 @@ class Saver:
 
     def save(self, img: nib.Nifti1Image, path: str) -> None:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        self.jobs.append(self.pool.submit(nib.save, img, path))
+        self.jobs.append(self.pool.submit(write_image, img, path))
 
     def submit(self, fn, *args) -> None:
         """Run any writer function in the background (e.g. a PNG)."""
