@@ -5,13 +5,36 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 import torch
+from scipy import ndimage
 
 from utils.pipeline import parcellate
 from utils.pipeline.infer import Runner, clean_mask, mask_bounds, mask_centroid
 from utils.pipeline.labels import load_label_space
+from utils.pipeline.preprocessing import grow_mask, normalize_intensity
 
 
 class PipelineTests(unittest.TestCase):
+    def test_normalization_preserves_input_and_values(self):
+        rng = np.random.default_rng(7)
+        volume = rng.normal(size=(17, 15, 10)).astype(np.float32)
+        volume[0, 0, :3] = np.nan, np.inf, -np.inf
+        original = volume.copy()
+        cleaned = np.maximum(np.where(np.isfinite(volume), volume, 0.0), 0.0)
+        hi = float(np.percentile(cleaned[cleaned > 0], 99.5))
+        expected = np.clip(cleaned / hi, 0.0, 2.0).astype(np.float32)
+        np.testing.assert_array_equal(normalize_intensity(volume), expected)
+        np.testing.assert_array_equal(volume, original)
+        np.testing.assert_array_equal(normalize_intensity(-np.ones_like(volume)), np.zeros_like(volume))
+
+    def test_mask_growth_matches_euclidean_distance(self):
+        rng = np.random.default_rng(18)
+        mask = np.zeros((35, 41, 45), bool)
+        mask[0, 0, 0] = mask[17, 20, 22] = True
+        for m in (mask, mask[::2, ::2, ::2], rng.random(mask.shape) < 0.002, ~mask, np.ones_like(mask)):
+            for spacing, mm in ((1, 4), (2, 20)):
+                expected = ndimage.distance_transform_edt(~m, sampling=spacing) <= mm
+                np.testing.assert_array_equal(grow_mask(m, mm / spacing), expected)
+
     def test_mask_geometry(self):
         rng = np.random.default_rng(42)
         mask = np.zeros((11, 8, 7), bool)

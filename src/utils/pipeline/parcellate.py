@@ -9,11 +9,10 @@ sagittal slice cannot tell left from right). They are combined into the 280 labe
 from __future__ import annotations
 
 import numpy as np
-from scipy import ndimage
 
 from utils.pipeline.infer import Runner, mask_bounds, mask_centroid, put_cube, take_cube
 from utils.pipeline.labels import load_label_space
-from utils.pipeline.preprocessing import normalize_intensity
+from utils.pipeline.preprocessing import grow_mask, normalize_intensity
 from utils.pipeline.sulci import split_sulci
 
 SIZE = 224
@@ -34,7 +33,7 @@ def parcellation(x: np.ndarray, icv: np.ndarray, runner: Runner) -> np.ndarray:
     glo, ghi = np.maximum(lo - m, 0), np.minimum(hi + m, SIZE)
     grown = np.zeros_like(icv_c)
     gbox = tuple(slice(int(a), int(b)) for a, b in zip(glo, ghi))
-    grown[gbox] = ndimage.distance_transform_edt(~icv_c[gbox]) <= MASK_MM
+    grown[gbox] = grow_mask(icv_c[gbox], MASK_MM)
     x_c = normalize_intensity(take_cube(x, start, SIZE) * grown)
 
     probs = runner.probabilities(x_c, {"parc": (0, 1, 2), "hemi": (1, 2)}, (lo, hi))

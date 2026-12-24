@@ -8,10 +8,9 @@ The ICV is the largest component of the prediction with its holes filled.
 from __future__ import annotations
 
 import numpy as np
-from scipy import ndimage
 
 from utils.pipeline.infer import CENTER, Runner, clean_mask, shift_volume
-from utils.pipeline.preprocessing import normalize_intensity
+from utils.pipeline.preprocessing import grow_mask, normalize_intensity
 
 CUT_MM = 20.0
 
@@ -19,7 +18,7 @@ CUT_MM = 20.0
 def grow_box(box: np.ndarray, mm: float) -> np.ndarray:
     """The cropping box grown by `mm` (distance transform on the 2 mm grid it was predicted on)."""
     small = box[::2, ::2, ::2]
-    grown = ndimage.distance_transform_edt(~small, sampling=2.0) <= mm
+    grown = grow_mask(small, mm / 2.0)
     return grown.repeat(2, 0).repeat(2, 1).repeat(2, 2)
 
 

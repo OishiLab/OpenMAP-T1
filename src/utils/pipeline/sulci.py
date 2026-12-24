@@ -27,7 +27,7 @@ def midline_rotation(labels: np.ndarray, box: tuple[slice, ...]) -> tuple[np.nda
     """(rotation, centre) that turn the fitted mid-sagittal plane's normal into the x axis,
     or None when the left / right boundary is too small to fit a plane."""
     side = load_label_space().to_side[labels[box]]
-    boundary = (side == SIDE_LEFT) & ndimage.binary_dilation(side == SIDE_RIGHT, structure=np.ones((3, 3, 3)))
+    boundary = (side == SIDE_LEFT) & ndimage.maximum_filter(side == SIDE_RIGHT, size=3, mode="constant")
     coords = np.argwhere(boundary) + np.array([s.start for s in box])
     if len(coords) < 32:
         return None

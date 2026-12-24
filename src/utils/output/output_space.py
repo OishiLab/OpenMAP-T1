@@ -116,7 +116,7 @@ def save_relabeled_volumes(saver, nmap, output_dir, subdir, basename, labels, lu
         dest = os.path.join(output_dir, output_subdir(subdir, space))
         for name, lut in luts.items():
             path = os.path.join(dest, f"{basename}_{name}{filename_suffix(space)}{output_ext}")
-            saver.save(make_image(lut[values].astype(np.uint16), affine), path)
+            saver.save(make_image(lut[values].astype(np.uint16, copy=False), affine), path)
 
 
 def save_mask_and_masked(saver, nmap, output_dir, basename, suffix, mask, odata, data, output_ext, output_space):
@@ -124,7 +124,7 @@ def save_mask_and_masked(saver, nmap, output_dir, basename, suffix, mask, odata,
     for space in spaces_to_save(output_space):
         dest = os.path.join(output_dir, output_subdir(suffix, space))
         if space == "native":
-            m = nmap(mask).astype(bool)
+            m = nmap(mask).astype(bool, copy=False)
             image, affine = np.asarray(odata.dataobj, dtype=np.float32), nmap.affine
         else:
             m = np.asarray(mask, bool)

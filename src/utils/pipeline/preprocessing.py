@@ -71,18 +71,32 @@ def conform(img: nib.Nifti1Image, device: torch.device, n: int = GRID) -> nib.Ni
     return nib.Nifti1Image(out.cpu().numpy(), affine)
 
 
+def grow_mask(mask: np.ndarray, radius_voxels: float) -> np.ndarray:
+    """Dilate a nonempty 3D mask by Euclidean distance on an isotropic grid."""
+    if mask.all():  # The whole-grid cropping fallback has no boundary for Maurer.
+        return mask.copy()
+    # The signed map is nonpositive inside. Squared distances avoid square roots
+    # and are exact integers at the 4- and 10-voxel radii used by the pipeline.
+    image = sitk.GetImageFromArray(mask.astype(np.uint8))
+    distance = sitk.SignedMaurerDistanceMap(
+        image, insideIsPositive=False, squaredDistance=True, useImageSpacing=False
+    )
+    return sitk.GetArrayViewFromImage(distance) <= radius_voxels**2
+
+
 def normalize_intensity(volume: np.ndarray) -> np.ndarray:
     """Scale so that the 99.5th percentile of the positive voxels is 1, then clip to [0, 2]."""
     v = np.asarray(volume, dtype=np.float32)
     v = np.where(np.isfinite(v), v, 0.0)
-    v = np.maximum(v, 0.0)
+    np.maximum(v, 0.0, out=v)
     positive = v[v > 0]
     if positive.size == 0:
         return np.zeros_like(v)
-    hi = float(np.percentile(positive, 99.5))
+    hi = float(np.percentile(positive, 99.5, overwrite_input=True))
     if hi <= 0:
         return np.zeros_like(v)
-    return np.clip(v / hi, 0.0, 2.0).astype(np.float32)
+    v /= hi
+    return np.clip(v, 0.0, 2.0, out=v)
 
 
 def preprocessing(original: nib.Nifti1Image, device: torch.device, n4: bool = True):
