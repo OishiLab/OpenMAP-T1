@@ -3,6 +3,14 @@
 **Languages**: [English](../en/docker.md) | 日本語 | [中文](../zh/docker.md)
 
 ## インストール
+
+[develop ブランチ](https://github.com/OishiLab/OpenMAP-T1/tree/develop)のリポジトリ直下でイメージをビルドしてください。
+
+```bash
+git clone --branch develop https://github.com/OishiLab/OpenMAP-T1.git
+cd OpenMAP-T1
+```
+
 Docker イメージは `python:3.13.18-slim` をベースとし、`uv.lock` からエクスポートした `requirements_for_docker.txt` を使用して依存関係をインストールします。依存関係を更新した場合は、次のコマンドで再生成できます：
 ```
 uv export --no-hashes --no-emit-project --no-dev --extra thickness -o requirements_for_docker.txt

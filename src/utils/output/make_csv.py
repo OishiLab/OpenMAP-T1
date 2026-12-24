@@ -75,6 +75,21 @@ def _write_sylvian_ratio(counts: np.ndarray, output_dir: str, basename: str) -> 
     table.to_csv(os.path.join(output_dir, "csv", f"{basename}_SylvianRatio.csv"), index=False)
 
 
+def _write_summary(level2: pd.Series, output_dir: str, basename: str) -> None:
+    """Use the complete Type1 Level2 groups, including the Sylvian fissures in sulci."""
+    icv = int(level2.sum())
+    sulci = int(level2["Sulcus_L"] + level2["Sulcus_R"])
+    ventricles = int(level2["Ventricle"])
+    parenchyma = icv - sulci - ventricles - int(level2["Subarachnoid_Cisterns"])
+    summary = {
+        "ICV_mm3": icv,
+        "BrainParenchyma_mm3": parenchyma,
+        "Sulci_mm3": sulci,
+        "Ventricles_mm3": ventricles,
+    }
+    pd.DataFrame([summary]).to_csv(os.path.join(output_dir, "csv", f"{basename}_Summary.csv"), index=False)
+
+
 def make_csv(parcellation: np.ndarray, output_dir: str, basename: str) -> pd.DataFrame:
     """Regional volumes (mm³ on the 1 mm grid) for every hierarchy level: csv/<basename>_<level>.csv."""
     counts = np.bincount(parcellation.ravel(), minlength=281)[:281]
@@ -83,6 +98,8 @@ def make_csv(parcellation: np.ndarray, output_dir: str, basename: str) -> pd.Dat
     for level, regions in level_groups().items():
         frame = pd.DataFrame([[int(counts[m].sum()) for _, m in regions]], columns=[name for name, _ in regions])
         frame.to_csv(os.path.join(output_dir, "csv", f"{basename}_{level}.csv"), index=False)
+        if level == "Type1_Level2":
+            _write_summary(frame.iloc[0], output_dir, basename)
         first = frame if first is None else first
     _write_sylvian_ratio(counts, output_dir, basename)
     return first

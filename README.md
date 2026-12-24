@@ -9,10 +9,11 @@
 
 [![PubMed](https://img.shields.io/badge/PubMed-39523990-326599.svg)](https://pubmed.ncbi.nlm.nih.gov/39523990/)
 [![Human Brain Mapping](https://img.shields.io/badge/Published-Human%20Brain%20Mapping-%2300629B)](https://onlinelibrary.wiley.com/doi/full/10.1002/hbm.70063)
-![Python 3.12+](https://img.shields.io/badge/Python-3.12+-brightgreen.svg)
+![Python 3.12 / 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-brightgreen.svg)
 [![HuggingFace Application](https://img.shields.io/badge/HuggingFace-Application-orange.svg)](https://huggingface.co/spaces/OishiLab/OpenMAP-T1)
 ![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1-blue.svg)
-[![Speed: about 30 s per case on GPU](https://img.shields.io/badge/Speed-about%2030%20s%20per%20case%20on%20GPU-brightgreen.svg?logo=nvidia&logoColor=white)](#%EF%B8%8F-processing-time)
+[![RTX 3090: about 32 s per scan](https://img.shields.io/badge/RTX%203090-32%20s%20per%20scan-brightgreen.svg?logo=nvidia&logoColor=white)](#%EF%B8%8F-processing-time)
+[![Apple M3 (MPS): about 50.5 s per scan](https://img.shields.io/badge/Apple%20M3%20%28MPS%29-50.5%20s%20per%20scan-blue.svg?logo=apple&logoColor=white)](#%EF%B8%8F-processing-time)
 [![Output examples](https://img.shields.io/badge/Output-examples-8A2BE2.svg)](docs/en/outputs.md)
 
 [![Thank you — 50 GitHub stars](https://img.shields.io/badge/thank%20you!-50%20GitHub%20stars-D5312A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OishiLab/OpenMAP-T1)
@@ -23,7 +24,7 @@
 - **CSF segmentation.** V4 segments cerebrospinal fluid (CSF) in the cortical sulci, Sylvian fissures and subarachnoid cisterns.
 - **More robust segmentation across datasets.** V4 handles a wider range of T1-weighted MRI datasets, including scans already skull-stripped by another model.
 - **Clearer cortical boundaries.** V4 better delineates the boundary between cortical gray matter and the underlying white matter.
-- **Faster whole-brain parcellation.** With default settings, processing one scan took about 32 seconds on an RTX 3090 and 51 seconds on an Apple M3 (MPS), including startup and model loading. Measuring cortical thickness takes additional time.
+- **Faster whole-brain parcellation.** With default settings, processing one scan took about 32 seconds on an RTX 3090 and 50.5 seconds on an Apple M3 (MPS), including startup and model loading. Measuring cortical thickness takes additional time.
 
 ## Original publication
 
@@ -34,7 +35,12 @@ The Russell H. Morgan Department of Radiology and Radiological Science, The John
 Department of Applied Informatics, Graduate School of Science and Engineering, Hosei University, Tokyo, Japan <br>
 The Richman Family Precision Medicine Center of Excellence in Alzheimer's Disease, Johns Hopkins University School of Medicine, Baltimore, MD, USA<br>
 
-**Abstract**: *This study introduces OpenMAP-T1, a deep learning-based method for rapid and accurate whole brain parcellation in T1-weighted brain MRI, aiming to overcome the limitations of conventional normalization-to-atlas-based approaches and multi-atlas label-fusion (MALF) techniques. Brain image parcellation is a fundamental process in neuroscientific and clinical research, enabling detailed analysis of specific cerebral regions. Normalization-to-atlas-based methods have been employed for this task, but they face limitations due to variations in brain morphology, especially in pathological conditions. The MALF techniques improved the accuracy of the image parcellation and robustness to variations in brain morphology but at the cost of high computational demand that requires lengthy processing time. OpenMAP-T1 integrates several convolutional neural network models across six phases: preprocessing, cropping, skull stripping, parcellation, hemisphere segmentation, and final merging. This process involves standardizing MRI images, isolating the brain tissue, and parcellating it into 280 anatomical structures that cover the whole brain, including detailed gray and white matter structures, while simplifying the parcellation processes and incorporating robust training to handle various scan types and conditions. The OpenMAP-T1 was tested on eight available open resources, including real-world clinical images, demonstrating robustness across different datasets with variations in scanner types, magnetic field strengths, and image processing techniques like defacing. Compared to existing methods, OpenMAP-T1 significantly reduced the processing time per image from several hours to less than 90 seconds without compromising accuracy. It was particularly effective in handling images with intensity inhomogeneity and varying head positions, conditions commonly seen in clinical settings. The adaptability of OpenMAP-T1 to a wide range of MRI datasets and robustness to various scan conditions highlight its potential as a versatile tool in neuroimaging.*
+<details>
+<summary>Abstract</summary>
+
+*This study introduces OpenMAP-T1, a deep learning-based method for rapid and accurate whole brain parcellation in T1-weighted brain MRI, aiming to overcome the limitations of conventional normalization-to-atlas-based approaches and multi-atlas label-fusion (MALF) techniques. Brain image parcellation is a fundamental process in neuroscientific and clinical research, enabling detailed analysis of specific cerebral regions. Normalization-to-atlas-based methods have been employed for this task, but they face limitations due to variations in brain morphology, especially in pathological conditions. The MALF techniques improved the accuracy of the image parcellation and robustness to variations in brain morphology but at the cost of high computational demand that requires lengthy processing time. OpenMAP-T1 integrates several convolutional neural network models across six phases: preprocessing, cropping, skull stripping, parcellation, hemisphere segmentation, and final merging. This process involves standardizing MRI images, isolating the brain tissue, and parcellating it into 280 anatomical structures that cover the whole brain, including detailed gray and white matter structures, while simplifying the parcellation processes and incorporating robust training to handle various scan types and conditions. The OpenMAP-T1 was tested on eight available open resources, including real-world clinical images, demonstrating robustness across different datasets with variations in scanner types, magnetic field strengths, and image processing techniques like defacing. Compared to existing methods, OpenMAP-T1 significantly reduced the processing time per image from several hours to less than 90 seconds without compromising accuracy. It was particularly effective in handling images with intensity inhomogeneity and varying head positions, conditions commonly seen in clinical settings. The adaptability of OpenMAP-T1 to a wide range of MRI datasets and robustness to various scan conditions highlight its potential as a versatile tool in neuroimaging.*
+
+</details>
 
 Paper: https://onlinelibrary.wiley.com/doi/full/10.1002/hbm.70063<br>
 Cloud Application: https://huggingface.co/spaces/OishiLab/OpenMAP-T1<br>
@@ -53,7 +59,7 @@ OpenMAP is a family of deep-learning models that parcellate the whole brain into
 
 ## 📋 Requirements
 - **Python 3.12 or 3.13** (scipy 1.15 and ANTsPy, used for the cortical thickness, have wheels up to Python 3.13). The Docker image uses Python 3.13.18.
-- **PyTorch 2.15 or later** (installed automatically with `uv sync`; install separately when using pip)
+- **PyTorch 2.14.1 or later**. The project lockfile selects 2.15.0 for `uv sync`. For pip, install PyTorch separately.
 - Other pinned libraries: nibabel 5.4.2, numpy 2.3.5, pandas 3.0.6, scipy 1.15.3, SimpleITK 2.5.6, tqdm 4.70.1; antspyx 0.6.3 for `--thickness` (scipy and numpy are pinned to the newest versions ANTsPy supports)
 
 # 📦 Installation
@@ -81,9 +87,9 @@ OpenMAP is a family of deep-learning models that parcellate the whole brain into
    pip install uv
    ```
 
-1. Clone this repository, and go into the repository:
+1. Clone the [develop branch](https://github.com/OishiLab/OpenMAP-T1/tree/develop) and enter the project directory.
 ```
-git clone https://github.com/OishiLab/OpenMAP-T1.git
+git clone --branch develop https://github.com/OishiLab/OpenMAP-T1.git
 cd OpenMAP-T1
 ```
 
@@ -92,23 +98,23 @@ cd OpenMAP-T1
 uv sync
 ```
 
-3. Please apply and download the **OpenMAP-T1 v3** pre-trained model from the link below and place it in `MODEL_FOLDER` on your server.
+3. Request and download the **OpenMAP-T1** pretrained models using the link below. Place all three `.pth` files directly in `MODEL_FOLDER`.
 
 4. You can run OpenMAP-T1!
 
 ## Installation with pip (Alternative)
 
-0. Install Python 3.12 or later and create a virtual environment.<br>
+0. Install **Python 3.12 or 3.13** and create a virtual environment.
 
-1. Clone this repository, and go into the repository:
+1. Clone the [develop branch](https://github.com/OishiLab/OpenMAP-T1/tree/develop) and enter the project directory.
 ```
-git clone https://github.com/OishiLab/OpenMAP-T1.git
+git clone --branch develop https://github.com/OishiLab/OpenMAP-T1.git
 cd OpenMAP-T1
 ```
 2. Install PyTorch compatible with your environment.<br>
 https://pytorch.org/
 
-The latest stable PyTorch (2.15+) requires **Python 3.11 or later**; this project requires **Python 3.12 or 3.13** (scipy 1.15 and ANTsPy have no wheels for Python 3.14).
+Use PyTorch 2.14.1 or later. To match `uv.lock`, choose 2.15.0.
 
 Once you select your environment, the required commands will be displayed.
 
@@ -121,7 +127,7 @@ https://pytorch.org/get-started/previous-versions/
 ```
 pip install -r requirements.txt
 ```
-4. Please apply and download the **OpenMAP-T1** pre-trained model from the link below and place it in `MODEL_FOLDER` on your server.
+4. Request and download the **OpenMAP-T1** pretrained models using the link below. Place all three `.pth` files directly in `MODEL_FOLDER`.
 
 5. You can run OpenMAP-T1!
 
@@ -236,17 +242,17 @@ CUDA_VISIBLE_DEVICES=1 python3 src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOL
 If an error occurs for Windows users, please change `python3` to `python`.
 
 ## ⏱️ Processing Time
-**On a GPU, one case finishes in about 30 seconds** (RTX 3090, including startup and model loading; about 17-20 s of processing per case). When you put several images in the input folder, the models are loaded only once, so each additional case takes about the per-case processing time shown below. `--thickness` adds about 15 minutes per case (CPU).
+**One scan takes about 32 seconds on an RTX 3090** (including startup and model loading; about 17-20 s of processing per case). When you put several images in the input folder, the models are loaded only once, so each additional case takes about the per-case processing time shown below. `--thickness` adds about 15 minutes per case (CPU).
 
 Measured with default options (`--output-space native`). Times vary with image size, hardware, and other load on the machine.
 
 | Environment | Device | Per-case processing | Total for one case (incl. startup and model loading) |
 |---|---|---|---|
 | NVIDIA GeForce RTX 3090 (1 GPU), AMP enabled | CUDA | about 17-20 s | about 32 s |
-| Apple M3 (16 GB unified memory) | MPS | about 48 s | about 51 s |
+| Apple M3 (16 GB unified memory) | MPS | about 47 s | about 50.5 s |
 | CPU only (24 cores) | CPU | about 196 s (3 min 16 s) | about 210 s (3 min 30 s) |
 
-The MPS figures come from one V4 run on a single scan. Processing took 47.8 s including N4 correction. The full command took 51.2 s including startup, model loading and all file writes.
+The MPS figures come from one V4 run on a single scan. Processing took 46.8 s including N4 correction. The full command took 50.5 s including startup, model loading and all file writes.
 
 The first case of a run can be slower because of warm-up. On Apple Silicon, running other memory-heavy applications at the same time can slow processing noticeably.
 
@@ -280,6 +286,7 @@ OUTPUT_FOLDER/
    │   │   ├── A_Type2_Level3.csv
    │   │   ├── A_Type2_Level4.csv
    │   │   ├── A_Type2_Level5.csv
+   │   │   ├── A_Summary.csv
    │   │   ├── A_SylvianRatio.csv
    │   │   └── A_Thickness_*.csv     # only with --thickness (Type1 Level2-5)
    │   ├── original
@@ -345,8 +352,18 @@ The OpenMAP-T1 parcellates the entire brain into five hierarchical structural le
 
 
 # ❓ FAQ
+
+* **Can I combine results from different releases or model updates?**<br>
+Use the same code and model weights for every participant and time point. V4 uses training labels refined with SynthSeg around the gray–white matter boundary. Changes to tissue boundaries and intracranial segmentation can affect regional volumes, intracranial volume (ICV) and cortical thickness even for the same scan. If you update the model during a study, reprocess all scans together.
+
+* **How does cortical thickness differ from FreeSurfer's measurement?**<br>
+[FreeSurfer](https://doi.org/10.1073/pnas.200033797) reconstructs the white and pial surfaces and averages the nearest distances in both directions at each vertex. OpenMAP-T1 uses ANTs DiReCT to estimate thickness from the displacement between the inner and outer cortical boundaries on a 1 mm voxel grid. The two methods can give different values in millimeters. Use one method consistently across a study.
+
+* **What does the thickness CSV report, and how long does it take?**<br>
+With `--thickness`, Type1 Levels 2–5 report the mean of positive thickness values within each region's cortical gray matter. The hippocampus and fimbria are excluded. Allow about 15 additional minutes per scan on the CPU.
+
 * **What are the contributions of OpenMAP-T1?**<br>
-On a GPU, OpenMAP-T1 processes a T1-weighted image in about 30 seconds, and on a CPU only in about 3.5 minutes (see [Processing Time](#%EF%B8%8F-processing-time)). Moreover, OpenMAP-T1 is highly robust against variations in imaging environments and brain atrophy.
+On an RTX 3090, OpenMAP-T1 processes a T1-weighted image in about 32 seconds, and on a CPU only in about 3.5 minutes (see [Processing Time](#%EF%B8%8F-processing-time)). Moreover, OpenMAP-T1 is highly robust against variations in imaging environments and brain atrophy.
 
 * **Which atlas is used in OpenMAP-T1?**<br>
 OpenMAP-T1 employs the JHU atlas.
@@ -368,6 +385,9 @@ Type 1 outputs the brain surface structure by separating it into the cortex and 
 
 * **What units are the regional volumes in the CSV outputs, and why are they whole numbers?**<br>
 Volumes are in cubic millimeters (mm³). They are reported as integers with no fractional part because they are computed as voxel counts per region on the preprocessed image that has been conformed to 1 × 1 × 1 mm isotropic spacing, so each voxel represents exactly 1 mm³. By default, saved NIfTI parcellation maps are resampled back to the N4-corrected canonical input geometry (`--output-space native`). Use `--output-space conform` or `both` if you also want NIfTI files on the same 1 mm grid as the CSV volumes (filenames include `_1mm`).
+
+* **What does `{basename}_Summary.csv` contain?**<br>
+Each scan produces `csv/A_Summary.csv` with four volumes in mm³ on the 1 mm grid. `ICV_mm3` sums all 280 regions. `Sulci_mm3` combines both Type1 Level 2 sulcal groups, including the Sylvian fissures. `Ventricles_mm3` includes the entire `Ventricle` group, including the choroid plexus labels. `BrainParenchyma_mm3` is ICV minus sulci, ventricles and subarachnoid cisterns.
 
 * **What is `{basename}_SylvianRatio.csv` (e.g., `A_SylvianRatio.csv`)?**<br>
 This file reports the ratio of the bilateral Sylvian fissure volume to the total sulcal CSF volume of the frontal, central, and parietal sulci: `(Sylvian Fissure L+R) / (Frontal Sulcus LR + Central Sulcus LR + Parietal Sulcus LR)`. It is intended as a quantitative index for evaluating conditions such as Disproportionately Enlarged Subarachnoid Space Hydrocephalus (DESH) in idiopathic normal pressure hydrocephalus (iNPH).
@@ -397,6 +417,25 @@ If you use OpenMAP-T1, please cite the published journal article (Human Brain Ma
   note={e70063 HBM-24-0380.R2},
   abstract={ABSTRACT This study introduces OpenMAP-T1, a deep-learning-based method for rapid and accurate whole-brain parcellation in T1-weighted brain MRI, which aims to overcome the limitations of conventional normalization-to-atlas-based approaches and multi-atlas label-fusion (MALF) techniques. Brain image parcellation is a fundamental process in neuroscientific and clinical research, enabling a detailed analysis of specific cerebral regions. Normalization-to-atlas-based methods have been employed for this task, but they face limitations due to variations in brain morphology, especially in pathological conditions. The MALF techniques improved the accuracy of the image parcellation and robustness to variations in brain morphology, but at the cost of high computational demand that requires a lengthy processing time. OpenMAP-T1 integrates several convolutional neural network models across six phases: preprocessing; cropping; skull-stripping; parcellation; hemisphere segmentation; and final merging. This process involves standardizing MRI images, isolating the brain tissue, and parcellating it into 280 anatomical structures that cover the whole brain, including detailed gray and white matter structures, while simplifying the parcellation processes and incorporating robust training to handle various scan types and conditions. The OpenMAP-T1 was validated on the Johns Hopkins University atlas library and eight available open resources, including real-world clinical images, and the demonstration of robustness across different datasets with variations in scanner types, magnetic field strengths, and image processing techniques, such as defacing. Compared with existing methods, OpenMAP-T1 significantly reduced the processing time per image from several hours to less than 90 s without compromising accuracy. It was particularly effective in handling images with intensity inhomogeneity and varying head positions, conditions commonly seen in clinical settings. The adaptability of OpenMAP-T1 to a wide range of MRI datasets and its robustness to various scan conditions highlight its potential as a versatile tool in neuroimaging.},
   year={2024}
+}
+```
+
+## Citing the cortical thickness method
+
+If you use `--thickness`, please cite the original DiReCT paper in addition to the OpenMAP-T1 paper.
+
+Das SR, Avants BB, Grossman M, Gee JC. [Registration based cortical thickness measurement](https://doi.org/10.1016/j.neuroimage.2008.12.016). *NeuroImage*. 2009;45(3):867–879. [PubMed](https://pubmed.ncbi.nlm.nih.gov/19150502/)
+
+```bibtex
+@article{das2009direct,
+  author = {Das, Sandhitsu R. and Avants, Brian B. and Grossman, Murray and Gee, James C.},
+  title = {Registration based cortical thickness measurement},
+  journal = {NeuroImage},
+  year = {2009},
+  volume = {45},
+  number = {3},
+  pages = {867--879},
+  doi = {10.1016/j.neuroimage.2008.12.016}
 }
 ```
 

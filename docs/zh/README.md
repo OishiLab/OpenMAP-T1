@@ -9,10 +9,11 @@
 
 [![PubMed](https://img.shields.io/badge/PubMed-39523990-326599.svg)](https://pubmed.ncbi.nlm.nih.gov/39523990/)
 [![Human Brain Mapping](https://img.shields.io/badge/Published-Human%20Brain%20Mapping-%2300629B)](https://onlinelibrary.wiley.com/doi/full/10.1002/hbm.70063)
-![Python 3.12+](https://img.shields.io/badge/Python-3.12+-brightgreen.svg)
+![Python 3.12 / 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-brightgreen.svg)
 [![HuggingFace Application](https://img.shields.io/badge/HuggingFace-Application-orange.svg)](https://huggingface.co/spaces/OishiLab/OpenMAP-T1)
 ![OpenMAP series: T1](https://img.shields.io/badge/OpenMAP%20series-T1-blue.svg)
-[![Speed: about 30 s per case on GPU](https://img.shields.io/badge/Speed-about%2030%20s%20per%20case%20on%20GPU-brightgreen.svg?logo=nvidia&logoColor=white)](#%EF%B8%8F-处理时间)
+[![RTX 3090: about 32 s per scan](https://img.shields.io/badge/RTX%203090-32%20s%20per%20scan-brightgreen.svg?logo=nvidia&logoColor=white)](#%EF%B8%8F-处理时间)
+[![Apple M3 (MPS): about 50.5 s per scan](https://img.shields.io/badge/Apple%20M3%20%28MPS%29-50.5%20s%20per%20scan-blue.svg?logo=apple&logoColor=white)](#%EF%B8%8F-处理时间)
 [![Output examples](https://img.shields.io/badge/Output-examples-8A2BE2.svg)](outputs.md)
 
 [![GitHub — 50 stars — 感谢](https://img.shields.io/badge/GitHub-50%20Stars%20%E2%80%94%20%E6%84%9F%E8%B0%A2!-D5312A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/OishiLab/OpenMAP-T1)
@@ -23,7 +24,7 @@
 - **脑脊液（CSF）分割** — V4 可分割脑沟、外侧裂和蛛网膜下池中的脑脊液区域。
 - **跨数据集的鲁棒性更强** — V4 可处理更多类型的 T1 加权 MRI 数据，包括已用其他模型去除颅骨等非脑组织的图像。
 - **皮质边界更清晰** — V4 能更清晰地勾勒出皮质灰质与其下方白质之间的分界线。
-- **全脑分区速度更快** — 在默认设置下，单例总耗时（含启动和模型加载）在 RTX 3090 上约为 32 秒，在 Apple M3（MPS）上约为 51 秒。皮质厚度测量需额外时间。
+- **全脑分区速度更快** — 在默认设置下，单例总耗时（含启动和模型加载）在 RTX 3090 上约为 32 秒，在 Apple M3（MPS）上约为 50.5 秒。皮质厚度测量需额外时间。
 
 ## 原始论文
 
@@ -34,7 +35,12 @@ The Russell H. Morgan Department of Radiology and Radiological Science, The John
 Department of Applied Informatics, Graduate School of Science and Engineering, Hosei University, Tokyo, Japan <br>
 The Richman Family Precision Medicine Center of Excellence in Alzheimer's Disease, Johns Hopkins University School of Medicine, Baltimore, MD, USA<br>
 
-**摘要**：*本研究介绍了 OpenMAP-T1，这是一种基于深度学习的 T1 加权脑 MRI 快速、准确全脑分区方法，旨在克服传统基于图谱归一化方法和多图谱标签融合（MALF）技术的局限性。脑图像分区是神经科学和临床研究中的基础步骤，可对特定脑区进行详细分析。基于图谱归一化的方法已被用于该任务，但在脑形态存在差异时（尤其是病理状态下）存在局限。MALF 技术提高了分区精度和对形态变化的鲁棒性，但需要大量计算时间。OpenMAP-T1 在六个阶段整合多个卷积神经网络模型：预处理、裁剪、去颅骨、分区、半球分割和最终合并。该流程包括 MRI 标准化、脑组织提取，以及将全脑划分为覆盖灰质和白质细节的 280 个解剖结构，同时简化分区流程并通过鲁棒训练适应多种扫描条件。OpenMAP-T1 在 8 个公开数据集（包括真实临床图像）上进行了验证，在不同扫描仪、磁场强度及去标识化等处理条件下表现出良好鲁棒性。与现有方法相比，OpenMAP-T1 将每张图像的处理时间从数小时缩短到 90 秒以内，且未牺牲精度。该方法对强度不均匀和头部位置变化等临床常见情况尤其有效，显示出作为神经影像通用工具的潜力。*
+<details>
+<summary>摘要</summary>
+
+*本研究介绍了 OpenMAP-T1，这是一种基于深度学习的 T1 加权脑 MRI 快速、准确全脑分区方法，旨在克服传统基于图谱归一化方法和多图谱标签融合（MALF）技术的局限性。脑图像分区是神经科学和临床研究中的基础步骤，可对特定脑区进行详细分析。基于图谱归一化的方法已被用于该任务，但在脑形态存在差异时（尤其是病理状态下）存在局限。MALF 技术提高了分区精度和对形态变化的鲁棒性，但需要大量计算时间。OpenMAP-T1 在六个阶段整合多个卷积神经网络模型：预处理、裁剪、去颅骨、分区、半球分割和最终合并。该流程包括 MRI 标准化、脑组织提取，以及将全脑划分为覆盖灰质和白质细节的 280 个解剖结构，同时简化分区流程并通过鲁棒训练适应多种扫描条件。OpenMAP-T1 在 8 个公开数据集（包括真实临床图像）上进行了验证，在不同扫描仪、磁场强度及去标识化等处理条件下表现出良好鲁棒性。与现有方法相比，OpenMAP-T1 将每张图像的处理时间从数小时缩短到 90 秒以内，且未牺牲精度。该方法对强度不均匀和头部位置变化等临床常见情况尤其有效，显示出作为神经影像通用工具的潜力。*
+
+</details>
 
 论文: https://onlinelibrary.wiley.com/doi/full/10.1002/hbm.70063<br>
 在线应用: https://huggingface.co/spaces/OishiLab/OpenMAP-T1<br>
@@ -53,7 +59,7 @@ OpenMAP 是将全脑划分为 280 个解剖区域的深度学习模型系列。
 
 ## 📋 运行环境
 - **Python 3.12 或 3.13**（scipy 1.15 以及用于皮质厚度的 ANTsPy 仅提供到 Python 3.13 的 wheel）。Docker 镜像使用 Python 3.13.18。
-- **PyTorch 2.15 及以上**（`uv sync` 会自动安装；使用 pip 时需单独安装）
+- **PyTorch 2.14.1 及以上**。`uv sync` 按照 `uv.lock` 安装 2.15.0。使用 pip 时请单独安装 PyTorch。
 - 其他固定版本：nibabel 5.4.2、numpy 2.3.5、pandas 3.0.6、scipy 1.15.3、SimpleITK 2.5.6、tqdm 4.70.1；`--thickness` 使用 antspyx 0.6.3（scipy 与 numpy 固定为 ANTsPy 支持的最新版本）
 
 # 📦 安装
@@ -81,9 +87,9 @@ OpenMAP 是将全脑划分为 280 个解剖区域的深度学习模型系列。
    pip install uv
    ```
 
-1. 克隆仓库并进入目录:
+1. 克隆 [develop 分支](https://github.com/OishiLab/OpenMAP-T1/tree/develop) 并进入项目目录。
 ```
-git clone https://github.com/OishiLab/OpenMAP-T1.git
+git clone --branch develop https://github.com/OishiLab/OpenMAP-T1.git
 cd OpenMAP-T1
 ```
 
@@ -92,22 +98,22 @@ cd OpenMAP-T1
 uv sync
 ```
 
-3. 通过下方链接申请并下载 **OpenMAP-T1 v3** 预训练模型，放置到服务器上的 `MODEL_FOLDER`。
+3. 通过下方链接申请并下载 **OpenMAP-T1** 预训练模型，放置到服务器上的 `MODEL_FOLDER`。
 
 4. 即可运行 OpenMAP-T1！
 
 ## 使用 pip 安装（可选）
 
-0. 请安装 **Python 3.12 及以上** 并创建虚拟环境。<br>
+0. 安装 **Python 3.12 或 3.13** 并创建虚拟环境。
 
-1. 克隆仓库并进入目录:
+1. 克隆 [develop 分支](https://github.com/OishiLab/OpenMAP-T1/tree/develop) 并进入项目目录。
 ```
-git clone https://github.com/OishiLab/OpenMAP-T1.git
+git clone --branch develop https://github.com/OishiLab/OpenMAP-T1.git
 cd OpenMAP-T1
 ```
 2. 安装与你环境匹配的 PyTorch: https://pytorch.org/
 
-最新稳定版 PyTorch（2.15+）需要 **Python 3.11+**；本项目需要 **Python 3.12 或 3.13**（scipy 1.15 与 ANTsPy 没有 Python 3.14 的 wheel）。
+请使用 PyTorch 2.14.1 或更高版本。如需与 `uv.lock` 一致，请选择 2.15.0。
 
 选择环境后，页面会显示相应的安装命令。
 
@@ -235,17 +241,17 @@ CUDA_VISIBLE_DEVICES=1 python3 src/parcellation.py -i INPUT_FOLDER -o OUTPUT_FOL
 Windows 用户若出现错误，请将 `python3` 改为 `python`。
 
 ## ⏱️ 处理时间
-**使用 GPU 时，1 例约 30 秒即可完成**（RTX 3090，含启动与模型加载；单例处理约 17～20 秒）。在输入文件夹中放入多张图像时，模型只加载一次，因此从第 2 例起，每例用时与下表的“单例处理”大致相同。使用 `--thickness` 时，每例另需约 15 分钟（CPU）。
+**使用 RTX 3090 时，每例约需 32 秒**（含启动与模型加载；单例处理约 17～20 秒）。在输入文件夹中放入多张图像时，模型只加载一次，因此从第 2 例起，每例用时与下表的“单例处理”大致相同。使用 `--thickness` 时，每例另需约 15 分钟（CPU）。
 
 以下为默认设置（`--output-space native`）下的实测值。处理时间会因图像大小、硬件以及机器的其他负载而异。
 
 | 环境 | 设备 | 单例处理 | 单例总计（含启动与模型加载） |
 |---|---|---|---|
 | NVIDIA GeForce RTX 3090（1 块），启用 AMP | CUDA | 约 17～20 秒 | 约 32 秒 |
-| Apple M3（16 GB 统一内存） | MPS | 约 48 秒 | 约 51 秒 |
+| Apple M3（16 GB 统一内存） | MPS | 约 47 秒 | 约 50.5 秒 |
 | 仅 CPU（24 核） | CPU | 约 196 秒（3 分 16 秒） | 约 210 秒（3 分 30 秒） |
 
-MPS 数据来自 V4 对单个病例的一次实测。含 N4 校正的处理耗时为 47.8 秒，从启动到完成模型加载、处理和所有文件写入共耗时 51.2 秒。
+MPS 数据来自 V4 对单个病例的一次实测。含 N4 校正的处理耗时为 46.8 秒，从启动到完成模型加载、处理和所有文件写入共耗时 50.5 秒。
 
 每次运行的第一例可能因预热而较慢。在 Apple Silicon 上，同时运行占用大量内存的其他应用会明显拖慢处理速度。
 
@@ -279,6 +285,7 @@ OUTPUT_FOLDER/
    │   │   ├── A_Type2_Level3.csv
    │   │   ├── A_Type2_Level4.csv
    │   │   ├── A_Type2_Level5.csv
+   │   │   ├── A_Summary.csv
    │   │   ├── A_SylvianRatio.csv
    │   │   └── A_Thickness_*.csv     # 仅 --thickness 时（Type1 Level2～5）
    │   ├── original
@@ -343,8 +350,18 @@ OpenMAP-T1 将全脑划分为五级层次结构，最粗级别为 8 个结构，
 * 也可使用 [ROIEditor](https://www.mristudio.org/installation.html)。ROIEditor 是专为医学影像 ROI 创建与编辑设计的免费开源应用，界面友好，便于在 OpenMAP-T1 分区图上分离和分析特定区域。
 
 # ❓ 常见问题（FAQ）
+
+* **同一项研究可以合并不同版本或模型更新前后的结果吗？**<br>
+建议所有受试者和时间点使用相同的代码和模型权重。V4 使用 SynthSeg 改进了灰白质交界处的训练标注。组织边界和颅内区域分割方法的变化可能使同一扫描的脑区体积、颅内容积（ICV）和皮质厚度出现差异。如果研究中途更新模型，建议用相同条件重新处理全部图像。
+
+* **皮质厚度的测量方法与 FreeSurfer 有何不同？**<br>
+[FreeSurfer](https://doi.org/10.1073/pnas.200033797) 重建白质表面和软脑膜表面，在每个顶点取两个方向最短距离的平均值。OpenMAP-T1 使用 ANTs 的 DiReCT，在 1 mm 各向同性体素网格上根据皮质内外边界之间的位移估算厚度。两种方法均以毫米为单位，但测量值可能不同，建议同一研究使用统一的方法。
+
+* **皮质厚度 CSV 报告哪些数值？测量需要多长时间？**<br>
+使用 `--thickness` 后，Type1 的 Level 2 至 5 分别报告各脑区中厚度为正的皮质灰质体素的平均厚度，不包括海马和海马伞。使用 CPU 测量每例约需额外 15 分钟。
+
 * **OpenMAP-T1 的主要贡献是什么？**<br>
-使用 GPU 时，OpenMAP-T1 可在约 30 秒内处理一张 T1 加权图像；仅使用 CPU 时约 3.5 分钟（参见[处理时间](#%EF%B8%8F-处理时间)）。此外，OpenMAP-T1 对成像环境差异和脑萎缩具有较高鲁棒性。
+使用 RTX 3090 时，OpenMAP-T1 可在约 32 秒内处理一张 T1 加权图像；仅使用 CPU 时约 3.5 分钟（参见[处理时间](#%EF%B8%8F-处理时间)）。此外，OpenMAP-T1 对成像环境差异和脑萎缩具有较高鲁棒性。
 
 * **OpenMAP-T1 使用哪个图谱？**<br>
 OpenMAP-T1 采用 JHU 图谱。
@@ -366,6 +383,9 @@ Type 1 将脑表面结构分为皮层和皮层下白质，通常用于大多数�
 
 * **CSV 输出的区域体积单位是什么？为何是整数？**<br>
 单位为立方毫米（mm³）。数值为整数，是因为在预处理中将图像 conform 到 1×1×1 mm 各向同性体素后，以各 ROI 的体素数计算体积，每个体素对应 1 mm³。默认将 NIfTI 分区图重采样回 N4 校正后的 canonical 输入几何（`--output-space native`）。若也需要与 CSV 相同 1 mm 网格的 NIfTI，请使用 `--output-space conform` 或 `both`（1 mm 版文件名带 `_1mm`）。
+
+* **`{basename}_Summary.csv` 包含哪些指标？**<br>
+每例的 `csv/A_Summary.csv` 包含在 1 mm 各向同性网格上统计的四项体积，单位为 mm³。`ICV_mm3` 是全部 280 个区域的总体积。按 Type1 Level 2 分类，`Sulci_mm3` 为双侧脑沟的总体积（含外侧裂），`Ventricles_mm3` 为脑室组的总体积（含脉络丛标签）。`BrainParenchyma_mm3` 为颅内容积减去脑沟、脑室和蛛网膜下池体积后的脑实质体积。
 
 * **`{basename}_SylvianRatio.csv`（例如 `A_SylvianRatio.csv`）是什么？**<br>
 该文件记录双侧外侧裂（Sylvian fissure）体积与额叶、中央沟及顶叶脑沟 CSF 总体积之比：`(Sylvian Fissure L+R) / (Frontal Sulcus LR + Central Sulcus LR + Parietal Sulcus LR)`。可用于定量评估特发性正常压力脑积水（iNPH）中的蛛网膜下腔不成比例扩大（DESH）等特征。
@@ -395,6 +415,25 @@ Type 1 将脑表面结构分为皮层和皮层下白质，通常用于大多数�
   note={e70063 HBM-24-0380.R2},
   abstract={ABSTRACT This study introduces OpenMAP-T1, a deep-learning-based method for rapid and accurate whole-brain parcellation in T1-weighted brain MRI, which aims to overcome the limitations of conventional normalization-to-atlas-based approaches and multi-atlas label-fusion (MALF) techniques. Brain image parcellation is a fundamental process in neuroscientific and clinical research, enabling a detailed analysis of specific cerebral regions. Normalization-to-atlas-based methods have been employed for this task, but they face limitations due to variations in brain morphology, especially in pathological conditions. The MALF techniques improved the accuracy of the image parcellation and robustness to variations in brain morphology, but at the cost of high computational demand that requires a lengthy processing time. OpenMAP-T1 integrates several convolutional neural network models across six phases: preprocessing; cropping; skull-stripping; parcellation; hemisphere segmentation; and final merging. This process involves standardizing MRI images, isolating the brain tissue, and parcellating it into 280 anatomical structures that cover the whole brain, including detailed gray and white matter structures, while simplifying the parcellation processes and incorporating robust training to handle various scan types and conditions. The OpenMAP-T1 was validated on the Johns Hopkins University atlas library and eight available open resources, including real-world clinical images, and the demonstration of robustness across different datasets with variations in scanner types, magnetic field strengths, and image processing techniques, such as defacing. Compared with existing methods, OpenMAP-T1 significantly reduced the processing time per image from several hours to less than 90 s without compromising accuracy. It was particularly effective in handling images with intensity inhomogeneity and varying head positions, conditions commonly seen in clinical settings. The adaptability of OpenMAP-T1 to a wide range of MRI datasets and its robustness to various scan conditions highlight its potential as a versatile tool in neuroimaging.},
   year={2024}
+}
+```
+
+## 皮质厚度测量
+
+如果使用了 `--thickness`，请在引用 OpenMAP-T1 论文的同时引用以下 DiReCT 原始论文。
+
+Das SR, Avants BB, Grossman M, Gee JC. [Registration based cortical thickness measurement](https://doi.org/10.1016/j.neuroimage.2008.12.016). *NeuroImage*. 2009;45(3):867–879. [PubMed](https://pubmed.ncbi.nlm.nih.gov/19150502/)
+
+```bibtex
+@article{das2009direct,
+  author = {Das, Sandhitsu R. and Avants, Brian B. and Grossman, Murray and Gee, James C.},
+  title = {Registration based cortical thickness measurement},
+  journal = {NeuroImage},
+  year = {2009},
+  volume = {45},
+  number = {3},
+  pages = {867--879},
+  doi = {10.1016/j.neuroimage.2008.12.016}
 }
 ```
 

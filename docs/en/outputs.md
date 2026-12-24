@@ -31,6 +31,8 @@ OpenMAP-T1 runs three 2.5D U-Nets. Each one predicts every sagittal, coronal and
 
 The ICV is the union of all 280 regions: every voxel of the mask has a label in `parcellated/`, and the total of `csv/A_Type1_Level1.csv` is the ICV volume.
 
+Each scan produces `csv/A_Summary.csv` with four volumes in mm³ on the 1 mm grid. `ICV_mm3` sums all 280 regions. `Sulci_mm3` combines both Type1 Level 2 sulcal groups, including the Sylvian fissures. `Ventricles_mm3` includes the entire `Ventricle` group, including the choroid plexus labels. `BrainParenchyma_mm3` is ICV minus sulci, ventricles and subarachnoid cisterns.
+
 ## Parcellation maps: `parcellated/`
 
 Each file is a label image: the voxel value is the region number, and `level/Type1LevelN.txt` / `level/Type2LevelN.txt` give the name of every number (also the column order of the CSV files). The finest level, `Type1_Level5`, has 280 regions; the other levels merge them.

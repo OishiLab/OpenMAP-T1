@@ -3,6 +3,14 @@
 **Languages**: [English](../en/docker.md) | [日本語](../ja/docker.md) | 中文
 
 ## 安装
+
+请在 [develop 分支](https://github.com/OishiLab/OpenMAP-T1/tree/develop)的仓库根目录中构建镜像。
+
+```bash
+git clone --branch develop https://github.com/OishiLab/OpenMAP-T1.git
+cd OpenMAP-T1
+```
+
 Docker 镜像基于 `python:3.13.18-slim`，使用从 `uv.lock` 导出的 `requirements_for_docker.txt` 安装依赖。更新依赖后可运行：
 ```
 uv export --no-hashes --no-emit-project --no-dev --extra thickness -o requirements_for_docker.txt

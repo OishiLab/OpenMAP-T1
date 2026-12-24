@@ -31,6 +31,8 @@ OpenMAP-T1 は 3 つの 2.5D U-Net を使います。どのモデルも、矢状
 
 ICV は 280 領域すべてを合わせたものです。マスクのすべてのボクセルに `parcellated/` のラベルがあり、`csv/A_Type1_Level1.csv` の合計が ICV の体積になります。
 
+症例ごとに `csv/A_Summary.csv` に4つの体積を出力します（1 mm 等方性グリッド上で集計、単位は mm³）。`ICV_mm3` は全280領域の合計です。`Sulci_mm3` はシルビウス裂を含む左右の脳溝の合計、`Ventricles_mm3` は脈絡叢のラベルを含む脳室群の合計で、どちらも Type1 Level 2 の分類に従います。`BrainParenchyma_mm3` は ICV から脳溝・脳室・くも膜下槽の体積を引いた脳実質の体積です。
+
 ## パーセレーションマップ:`parcellated/`
 
 各ファイルはラベル画像で、ボクセル値が領域番号です。番号ごとの名前は `level/Type1LevelN.txt` / `level/Type2LevelN.txt` にあり、CSV の列の順番とも一致します。最も細かい `Type1_Level5` が 280 領域で、ほかのレベルはそれをまとめたものです。

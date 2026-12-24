@@ -3,6 +3,14 @@
 **Languages**: English | [日本語](../ja/docker.md) | [中文](../zh/docker.md)
 
 ## Installation
+
+Build the image from the [develop branch](https://github.com/OishiLab/OpenMAP-T1/tree/develop) in the repository root.
+
+```bash
+git clone --branch develop https://github.com/OishiLab/OpenMAP-T1.git
+cd OpenMAP-T1
+```
+
 The Docker image is based on `python:3.13.18-slim` and installs dependencies from `requirements_for_docker.txt`, which is exported from `uv.lock`. To regenerate it after dependency updates, run:
 ```
 uv export --no-hashes --no-emit-project --no-dev --extra thickness -o requirements_for_docker.txt

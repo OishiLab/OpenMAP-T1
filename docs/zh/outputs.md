@@ -31,6 +31,8 @@ OpenMAP-T1 使用 3 个 2.5D U-Net。每个模型都由相邻 5 张切片预测�
 
 ICV 是全部 280 个区域的并集：掩膜内的每个体素在 `parcellated/` 中都有标签，`csv/A_Type1_Level1.csv` 的合计即为 ICV 体积。
 
+每例的 `csv/A_Summary.csv` 包含在 1 mm 各向同性网格上统计的四项体积，单位为 mm³。`ICV_mm3` 是全部 280 个区域的总体积。按 Type1 Level 2 分类，`Sulci_mm3` 为双侧脑沟的总体积（含外侧裂），`Ventricles_mm3` 为脑室组的总体积（含脉络丛标签）。`BrainParenchyma_mm3` 为颅内容积减去脑沟、脑室和蛛网膜下池体积后的脑实质体积。
+
 ## 分区图像：`parcellated/`
 
 每个文件都是标签图像，体素值为区域编号。各编号的名称见 `level/Type1LevelN.txt` / `level/Type2LevelN.txt`（也与 CSV 的列顺序一致）。最精细的 `Type1_Level5` 有 280 个区域，其他层级由其合并而成。
