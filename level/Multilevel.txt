@@ -277,5 +277,5 @@ Level5	modify5	modify4	modify3	modify2	modify1	modify_5	modify_4	modify_3	modify
 276	IV_ventricle	IV_ventricle	IV_ventricle	Ventricle	CSF	IV_ventricle	IV_ventricle	IV_ventricle	Ventricle	CSF
 277	ECCL_L	inf_DPWM_L	InferiorWM_L	WhiteMatter_L	Telencephalon_L	EC_L	inf_DPWM_L	InferiorWM_L	WhiteMatter_L	Hemisphere_L
 278	ECCL_R	inf_DPWM_R	InferiorWM_R	WhiteMatter_R	Telencephalon_R	EC_R	inf_DPWM_R	InferiorWM_R	WhiteMatter_R	Hemisphere_R
-279	ECS_L	ECS_L	ECS_L	ECS	CSF	ECS_L	ECS_L	ECS_L	ECS	CSF
-280	ECS_R	ECS_R	ECS_R	ECS	CSF	ECS_R	ECS_R	ECS_R	ECS	CSF
+279	Subarachnoid_Cisterns_L	Subarachnoid_Cisterns_L	Subarachnoid_Cisterns	Subarachnoid_Cisterns	CSF	Subarachnoid_Cisterns_L	Subarachnoid_Cisterns_L	Subarachnoid_Cisterns	Subarachnoid_Cisterns	CSF
+280	Subarachnoid_Cisterns_R	Subarachnoid_Cisterns_R	Subarachnoid_Cisterns	Subarachnoid_Cisterns	CSF	Subarachnoid_Cisterns_R	Subarachnoid_Cisterns_R	Subarachnoid_Cisterns	Subarachnoid_Cisterns	CSF
