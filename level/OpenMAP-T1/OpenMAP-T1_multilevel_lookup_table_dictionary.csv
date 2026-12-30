@@ -159,8 +159,8 @@
 158,Cl_R,Uncinate fasciculus right
 159,PosteriorBasalForebrain_L,PosteriorBasalForebrain_L
 160,PosteriorBasalForebrain_R,PosteriorBasalForebrain_R
-161,Mammillary_R,Mammillary body left
-162,Mammillary_L,Mammillary body right
+161,Mammillary_R,Mammillary body right
+162,Mammillary_L,Mammillary body left
 163,LV_Frontal_L,Lateral ventricle_frontal left
 164,LV_body_L,Lateral ventricle_body_L
 165,LV_atrium_L,Lateral ventricle_atrium_L
@@ -171,7 +171,7 @@
 170,LV_atrium_R,Lateral ventricle_atrium_R
 171,LV_Occipital_R,Lateral ventricle_Occipital_R
 172,LV_Inferior_R,Lateral ventricle_Inferior_R
-173,III_ventricle,III and IV ventricle
+173,III_ventricle,IIIrd ventricle
 174,PVWa_L,Anterior periventricular white matter cap left
 175,PVWa_R,Anterior periventricular white matter cap right
 176,PVWp_L,Posterior periventricular white matter cap left
@@ -242,8 +242,8 @@
 241,dorsalWM_ACC_R,dorsal anterior cingulate gyrus white matter right
 242,PCCWM_L,posterior cingulate gyrus white matter left
 243,PCCWM_R,posterior cingulate gyrus white matter right
-244,CerebellumWM_R,Cerebellum white matter left
-245,CerebellumWM_L,Cerebellum white matter right
+244,CerebellumWM_R,Cerebellum white matter right
+245,CerebellumWM_L,Cerebellum white matter left
 246,MCP_cb_L,Middle cerebellar peduncle left
 247,MCP_cb_R,Middle cerebellar peduncle right
 248,ICP_cb_L,Inferior cerebellar peduncle (cerebellum part) left
