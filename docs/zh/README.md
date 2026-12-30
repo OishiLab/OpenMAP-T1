@@ -25,6 +25,7 @@
 - **跨数据集的鲁棒性更强** — V4 可处理更多类型的 T1 加权 MRI 数据，包括已用其他模型去除颅骨等非脑组织的图像。
 - **皮质边界更清晰** — V4 能更清晰地勾勒出皮质灰质与其下方白质之间的分界线。
 - **全脑分区速度更快** — 在默认设置下，单例总耗时（含启动和模型加载）在 RTX 3090 上约为 32 秒，在 Apple M3（MPS）上约为 50.5 秒。皮质厚度测量需额外时间。
+- **新增网页图谱查看器** — 通过 [JHU-MNI Eve Atlas Viewer](https://oishilab.github.io/JHU-MNI-Eve-Atlas-Viewer/)，可在网页浏览器中浏览 JHU-MNI Eve T1 模板上的 280 个脑区（[详情](#%EF%B8%8F-jhu-mni-eve-atlas-viewer)）。
 
 ## 原始论文
 
@@ -348,6 +349,22 @@ OpenMAP-T1 将全脑划分为五级层次结构，最粗级别为 8 个结构，
 * 如需进一步可视化和详细分析，可使用 [3D Slicer](https://www.slicer.org/)。3D Slicer 是免费开源的医学图像计算平台，提供分割、配准和 3D 可视化工具，适合探索 OpenMAP-T1 生成的分区图。
 
 * 也可使用 [ROIEditor](https://www.mristudio.org/installation.html)。ROIEditor 是专为医学影像 ROI 创建与编辑设计的免费开源应用，界面友好，便于在 OpenMAP-T1 分区图上分离和分析特定区域。
+
+## 🗺️ JHU-MNI Eve Atlas Viewer
+
+在网页浏览器中，基于 JHU-MNI Eve T1 模板浏览 OpenMAP-T1 的脑区，无需安装。
+
+**👉 [https://oishilab.github.io/JHU-MNI-Eve-Atlas-Viewer/](https://oishilab.github.io/JHU-MNI-Eve-Atlas-Viewer/)**
+
+[![显示轴状面、冠状面、矢状面、三维表面和脑区列表的 JHU-MNI Eve Atlas Viewer](../../media/readme/atlas_viewer.png)](https://oishilab.github.io/JHU-MNI-Eve-Atlas-Viewer/)
+
+- **视图**：轴状面、冠状面、矢状面切片和三维表面，并显示 MNI 坐标。
+- **层级**：可切换 Type 1 / Type 2 以及 Level 1–5。
+- **搜索**：按脑区名称、代码或标签编号查找。
+- **选择**：可合并左右、多选脑区，并在三维中单独显示。
+- **语言**：英语（正式版本）、日语和中文（由 GPT 翻译）。
+
+所显示的标签是 OpenMAP-T1（V4）对 JHU-MNI single-subject（JHU-MNI-ss，通称 Eve）图谱 T1 模板的分区结果。本查看器用于研究和教学。源代码见 [OishiLab/JHU-MNI-Eve-Atlas-Viewer](https://github.com/OishiLab/JHU-MNI-Eve-Atlas-Viewer)。
 
 # ❓ 常见问题（FAQ）
 

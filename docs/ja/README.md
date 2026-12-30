@@ -25,6 +25,7 @@
 - **多様なデータセットに対する頑健性が向上** — より幅広い T1 強調 MRI 画像を安定して処理できるようになりました。別のモデルで頭蓋骨などの脳以外の組織を除去した画像にも対応しています。
 - **皮質と白質の境界がより明瞭に** — 大脳皮質の灰白質とその直下の白質を、より明確に分けられるようになりました。
 - **全脳の領域分割を高速化** — 標準設定での1症例の総処理時間は、起動とモデルの読み込みを含めて RTX 3090 で約32秒、Apple M3（MPS）で約50.5秒です。皮質厚の計測には別途時間がかかります。
+- **Web アトラスビューアを公開** — [JHU-MNI Eve Atlas Viewer](https://oishilab.github.io/JHU-MNI-Eve-Atlas-Viewer/) で、JHU-MNI Eve の T1 テンプレート上の 280 領域を Web ブラウザから閲覧できます（[詳細](#%EF%B8%8F-jhu-mni-eve-atlas-viewer)）。
 
 ## 原著論文
 
@@ -349,6 +350,22 @@ OpenMAP-T1は、脳全体を5つの階層的な構造レベルに分割します
 * 追加の可視化と詳細な分析のために、[3D Slicer](https://www.slicer.org/) も利用できます。3D Slicerは、セグメンテーション、レジストレーション、3D可視化のための堅牢なツールを提供する、医療画像コンピューティングのための無料のオープンソースプラットフォームであり、OpenMAP-T1によって生成されたパーセレーションマップを探索するのに最適な選択肢です。
 
 * 追加の可視化と詳細な分析のために、[ROIEditor](https://www.mristudio.org/installation.html) も優れたツールです。ROIEditorは、医療画像における関心領域（ROI）の作成と編集のために特別に設計された無料のオープンソースアプリケーションです。そのユーザーフレンドリーなインターフェースは正確なセグメンテーションと微調整を容易にし、OpenMAP-T1によって生成されたパーセレーションマップ上の特定の領域を分離して分析するのに理想的です。
+
+## 🗺️ JHU-MNI Eve Atlas Viewer
+
+JHU-MNI Eve の T1 テンプレート上で、OpenMAP-T1 の領域を Web ブラウザから閲覧できます。インストールは不要です。
+
+**👉 [https://oishilab.github.io/JHU-MNI-Eve-Atlas-Viewer/](https://oishilab.github.io/JHU-MNI-Eve-Atlas-Viewer/)**
+
+[![水平断・冠状断・矢状断、3D 表面、領域一覧を表示した JHU-MNI Eve Atlas Viewer](../../media/readme/atlas_viewer.png)](https://oishilab.github.io/JHU-MNI-Eve-Atlas-Viewer/)
+
+- **表示**: 水平断・冠状断・矢状断と 3D 表面。MNI 座標も表示します。
+- **階層**: Type 1 / Type 2 と Level 1〜5 を切り替えられます。
+- **検索**: 領域名、コード、ラベル番号で探せます。
+- **選択**: 左右の統合、複数領域の選択、3D での抽出表示ができます。
+- **言語**: 英語(正式版)、日本語・中国語(GPT による翻訳)。
+
+表示しているラベルは、JHU-MNI single-subject(JHU-MNI-ss、通称 Eve)アトラスの T1 テンプレートを OpenMAP-T1(V4)で分割した結果です。研究・教育目的のビューアです。ソースコードは [OishiLab/JHU-MNI-Eve-Atlas-Viewer](https://github.com/OishiLab/JHU-MNI-Eve-Atlas-Viewer) にあります。
 
 # ❓ FAQ
 
